@@ -179,6 +179,23 @@ def telegram_text(row):
     ])
 
 
+def token_image(mint):
+    return "https://dd.dexscreener.com/ds-data/tokens/solana/%s.png?size=lg" % mint
+
+
+def _telegram_post(base, token, method, payload):
+    req = urllib.request.Request(base + "/bot%s/%s" % (token, method),
+                                 data=json.dumps(payload).encode("utf-8"),
+                                 headers={"Content-Type": "application/json",
+                                          "User-Agent": common.USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=25) as res:
+            return json.loads(res.read().decode("utf-8", "replace")).get("ok", False)
+    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+        print("aviso: Telegram %s fallo: %s" % (method, exc), file=sys.stderr)
+        return False
+
+
 def send_telegram(row):
     token = os.environ.get("TELEGRAM_BOT_TOKEN")
     chat = os.environ.get("TELEGRAM_CHAT_ID")
@@ -186,17 +203,12 @@ def send_telegram(row):
         print("aviso: faltan TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID; no se envia", file=sys.stderr)
         return False
     base = os.environ.get("TELEGRAM_API_BASE", "https://api.telegram.org").rstrip("/")
-    url = base + "/bot%s/sendMessage" % token
-    payload = json.dumps({"chat_id": chat, "text": telegram_text(row),
-                          "disable_web_page_preview": True}).encode("utf-8")
-    req = urllib.request.Request(url, data=payload, headers={
-        "Content-Type": "application/json", "User-Agent": common.USER_AGENT})
-    try:
-        with urllib.request.urlopen(req, timeout=25) as res:
-            return json.loads(res.read().decode("utf-8", "replace")).get("ok", False)
-    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
-        print("aviso: Telegram fallo: %s" % exc, file=sys.stderr)
-        return False
+    caption = telegram_text(row)
+    if _telegram_post(base, token, "sendPhoto", {
+            "chat_id": chat, "photo": token_image(row["mint"]), "caption": caption}):
+        return True
+    return _telegram_post(base, token, "sendMessage", {
+        "chat_id": chat, "text": caption, "disable_web_page_preview": True})
 
 
 def main():
