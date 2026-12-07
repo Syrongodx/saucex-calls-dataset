@@ -32,6 +32,12 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python tools/pumpfun_listener.py --seconds 600 --write --send --limit 50
 
+      - name: Actualizar picos y avisar hitos x2/x3/x5/x10
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python tools/tracker.py --write --send
+
       - name: Guardar datos en el repo
         run: |
           git config user.name "saucex-bot"

@@ -30,6 +30,7 @@ Mismo espíritu que otros datasets abiertos de calls, pero con nuestros propios 
 | `score` | integer | Nota de calidad 0-100 en el momento de la call |
 | `last_mc` | number | Último market cap medido |
 | `last_mult` | number | Último múltiplo medido (no es el pico) |
+| `ms` | array | Hitos ya avisados en Telegram (2, 3, 5, 10). Evita repetir avisos |
 
 `peak` empieza en `1.0` y solo sube. Un `peak` de `2.5` significa que la call llegó a 2,5 veces su market cap de entrada.
 
@@ -46,6 +47,9 @@ python tools/caller.py --write
 
 # Actualizar precio y pico, y regenerar attest.json
 python tools/tracker.py --write
+
+# Ademas avisar en Telegram los hitos x2/x3/x5/x10 (una vez por hito, con GIF)
+python tools/tracker.py --write --send
 
 # Ver el resumen sin red
 python tools/stats.py
@@ -85,7 +89,9 @@ Un token recién creado todavía no tiene par de mercado, así que la call no se
 
 ## Ejecutarlo sin tu PC encendido
 
-`.github/workflows/calls.yml` lo ejecuta en GitHub Actions cada 15 minutos: escucha 10 minutos, evalúa, publica en Telegram y guarda los datos en el repo.
+`.github/workflows/calls.yml` lo ejecuta en GitHub Actions cada 15 minutos: escucha 10 minutos, evalúa, publica en Telegram, actualiza los picos y avisa los hitos (x2, x3, x5, x10 con GIF), y guarda los datos en el repo.
+
+Cada hito se avisa una sola vez por call: el campo `ms` de la fila recuerda cuáles ya se enviaron. La primera vez que el tracker ve una call antigua marca sus hitos ya alcanzados sin enviarlos, para no llenar el grupo de avisos retroactivos.
 
 Para activarlo, en el repo de GitHub:
 
