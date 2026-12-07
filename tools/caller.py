@@ -185,7 +185,8 @@ def send_telegram(row):
     if not token or not chat:
         print("aviso: faltan TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID; no se envia", file=sys.stderr)
         return False
-    url = "https://api.telegram.org/bot%s/sendMessage" % token
+    base = os.environ.get("TELEGRAM_API_BASE", "https://api.telegram.org").rstrip("/")
+    url = base + "/bot%s/sendMessage" % token
     payload = json.dumps({"chat_id": chat, "text": telegram_text(row),
                           "disable_web_page_preview": True}).encode("utf-8")
     req = urllib.request.Request(url, data=payload, headers={
