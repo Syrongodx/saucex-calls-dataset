@@ -10,8 +10,10 @@ Mismo espíritu que otros datasets abiertos de calls, pero con nuestros propios 
 - `attest.json`: hash SHA-256 del archivo, número de filas y periodo.
 - `verify.py`: comprueba el hash y valida cada fila.
 - `tools/caller.py`: descubre tokens, filtra y apunta calls nuevas.
+- `tools/pumpfun_listener.py`: escucha tokens nuevos de pump.fun en vivo y los evalúa con los mismos filtros.
 - `tools/tracker.py`: actualiza precio actual y pico (el pico nunca baja).
 - `tools/stats.py`: estadísticas sin red.
+- `watchlist.jsonl`: tokens vistos en el feed, pendientes de tener par o edad suficiente.
 
 ## Esquema
 
@@ -64,6 +66,33 @@ En PowerShell:
 $env:TELEGRAM_BOT_TOKEN = "..."
 $env:TELEGRAM_CHAT_ID = "@saucexcalls"
 ```
+
+## Listener de pump.fun
+
+Escucha el feed público de PumpPortal (`wss://pumpportal.fun/api/data`) y anota cada token nuevo en el segundo en que se crea. Después, cuando el token ya tiene par y edad mínima, aplica los mismos filtros del caller.
+
+```bash
+pip install -r requirements.txt
+
+# Observar 2 minutos sin guardar nada
+python tools/pumpfun_listener.py --seconds 120
+
+# Guardar y publicar
+python tools/pumpfun_listener.py --seconds 300 --write --send
+```
+
+Un token recién creado todavía no tiene par de mercado, así que la call no se publica hasta que aparece en DexScreener (normalmente al migrar).
+
+## Ejecutarlo sin tu PC encendido
+
+`.github/workflows/calls.yml` lo ejecuta en GitHub Actions cada 15 minutos: escucha 10 minutos, evalúa, publica en Telegram y guarda los datos en el repo.
+
+Para activarlo, en el repo de GitHub:
+
+1. Settings → Secrets and variables → Actions → New repository secret.
+2. Añade `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID` (`@saucexcalls` o el ID numérico).
+
+Con eso corre en la nube, sin depender de tu ordenador. También se puede lanzar a mano desde la pestaña Actions.
 
 ## Filtros del caller
 

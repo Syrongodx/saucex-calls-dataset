@@ -1,0 +1,41 @@
+name: saucex-calls
+
+on:
+  schedule:
+    # cada 15 minutos (GitHub puede retrasarlo unos minutos)
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: saucex-calls
+  cancel-in-progress: false
+
+jobs:
+  calls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Escuchar pump.fun, evaluar y publicar
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python tools/pumpfun_listener.py --seconds 600 --write --send --limit 50
+
+      - name: Guardar datos en el repo
+        run: |
+          git config user.name "saucex-bot"
+          git config user.email "saucex-bot@users.noreply.github.com"
+          git add calls.jsonl attest.json watchlist.jsonl
+          git diff --cached --quiet || git commit -m "datos: $(date -u +%FT%TZ)"
+          git push
