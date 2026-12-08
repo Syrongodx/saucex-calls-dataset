@@ -87,6 +87,8 @@ python tools/pumpfun_listener.py --seconds 300 --write --send
 
 Un token recién creado todavía no tiene par de mercado, así que la call no se publica hasta que aparece en DexScreener (normalmente al migrar).
 
+Mientras sigue en la bonding curve (liquidez casi cero) no se descarta: se reintenta cada `--retry-minutes` (20 por defecto) hasta que migra, y caduca a las `--max-hours` (8 por defecto). Solo se da por descartado cuando ya migró y no pasa los filtros.
+
 ## Ejecutarlo sin tu PC encendido
 
 `.github/workflows/calls.yml` lo ejecuta en GitHub Actions cada 15 minutos: escucha 10 minutos, evalúa, publica en Telegram, actualiza los picos y avisa los hitos (x2, x3, x5, x10 con GIF), y guarda los datos en el repo.
