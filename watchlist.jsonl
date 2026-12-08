@@ -249,69 +249,118 @@
 {"mint":"B8LJM1aGZNQdxUEXXEPxfHYZ4TuDbx5PMu43DXqMpump","sym":"DEXMOGGER","name":"DEX MOGGER","t":1796691727,"utc":"2026-12-08T01:02:07Z","mcap_sol":29.83021808617079,"src":"pumpportal","done":true}
 {"mint":"6vZTeFKhRbxZv2G7vTc4jYEHcfdA9YXZqnK8LhQ5pump","sym":"PSTW","name":"PepeStandsWithJenson","t":1796691730,"utc":"2026-12-08T01:02:10Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":true}
 {"mint":"EEaK7ZDRcRqEiZXUfxvwnD5RZCKLvoUYstyECsAZpump","sym":"","name":"","t":1796691743,"utc":"2026-12-08T01:02:23Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":true}
-{"mint":"8juBYhKHdjhD7w8VHVdTZznFfFQuXg7b997Ca9tTpump","sym":"GAMER","name":"The Gamer","t":1796691755,"utc":"2026-12-08T01:02:35Z","mcap_sol":29.83021808617079,"src":"pumpportal","done":false}
-{"mint":"F3Wv5JNnepU42Ec7xjdx6iWMDG8fYYCyXRc9Xaqtpump","sym":"CORTEX","name":"AI Writes Quantum Circuits","t":1796691755,"utc":"2026-12-08T01:02:35Z","mcap_sol":29.074455465638597,"src":"pumpportal","done":false}
-{"mint":"9JpFV4wXzmfdqQ4BFMpqPpzPkKnaKj4RqAAGamHjpump","sym":"Comeandsee","name":"The Chosen","t":1796691763,"utc":"2026-12-08T01:02:43Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":false}
-{"mint":"DDLs87oPpSfnTGdZASpmPLDMYQ7uV5S3FKWiSjLpump","sym":"kittylick","name":"Freaky ah","t":1796691765,"utc":"2026-12-08T01:02:45Z","mcap_sol":28.700210543278637,"src":"pumpportal","done":false}
-{"mint":"CuMhFbeHYsHCYhXAdB57b2ZSCeJmzFT3QeCpqHVppump","sym":"GAMER","name":"The Gamer","t":1796691769,"utc":"2026-12-08T01:02:49Z","mcap_sol":29.83021808617079,"src":"pumpportal","done":false}
-{"mint":"BifgP6MnSyeDPNCR2sci4BcPPwEKQiANDsb28srqpump","sym":"GAMER","name":"The Gamer","t":1796691780,"utc":"2026-12-08T01:03:00Z","mcap_sol":29.83021808617079,"src":"pumpportal","done":false}
-{"mint":"A3qPvYt2d8kGMX5H5GM3SSi6pZK3GZfc8yip2dtQEJGd","sym":"GAMOOR","name":"The Gamoor","t":1796691781,"utc":"2026-12-08T01:03:01Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
-{"mint":"DDLbJm7bsv7h5aG2jAd8E3qDpDHbjWdvKAsc7hZdpump","sym":"Barron","name":"Official Barron Trump","t":1796691793,"utc":"2026-12-08T01:03:13Z","mcap_sol":49.39853054425251,"src":"pumpportal","done":false}
-{"mint":"4A4x3ecrg5HJvm2Zmhpk93ZRVWBEKmC8RTCBKkDYpump","sym":"Comeandsee","name":"The Chosen","t":1796691798,"utc":"2026-12-08T01:03:18Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":false}
-{"mint":"qwnUSDw9m7rGXix8vhYDKswKNDSbpZVq4HndPgkpump","sym":"PSTW","name":"PepeStandsWithJenson","t":1796691802,"utc":"2026-12-08T01:03:22Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":false}
-{"mint":"Cm5aaL5mRigufAG3AFt2DPCPmjqYf6Tun97XFwfepump","sym":"DOGB","name":"Dog Boy","t":1796691804,"utc":"2026-12-08T01:03:24Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":false}
-{"mint":"4mGS7Y1iMvY5SMKFfwxMm49xxDoAmF45EVGwwqeEpump","sym":"TRELL","name":"Justice for Trell","t":1796691807,"utc":"2026-12-08T01:03:27Z","mcap_sol":32.55175140607307,"src":"pumpportal","done":false}
-{"mint":"fmpbC8QiBthi1FtevrgZUeLCojKPRmtHsbK3EHjpump","sym":"CVDDOWN","name":"CVD Down","t":1796691817,"utc":"2026-12-08T01:03:37Z","mcap_sol":34.266565324946264,"src":"pumpportal","done":false}
-{"mint":"EfheuUWwgGZEe7RsbGnNKGSk7A6f6QcwRRJrTpSQpump","sym":"MAS","name":"Mas","t":1796691832,"utc":"2026-12-08T01:03:52Z","mcap_sol":29.224832227754032,"src":"pumpportal","done":false}
-{"mint":"CwG9bmfP3SheSxzUxoWB1rA6UzzH6iJFPWxMwZDgpump","sym":"sponge","name":"Spongebob Squarepants","t":1796691835,"utc":"2026-12-08T01:03:55Z","mcap_sol":28.88702997213311,"src":"pumpportal","done":false}
-{"mint":"B9h1icS2mHzUaagQq1HEbBR87Cbqp1sHzfNRjLyKpump","sym":"sponge","name":"Spongebob Squarepants","t":1796691853,"utc":"2026-12-08T01:04:13Z","mcap_sol":28.88702997213311,"src":"pumpportal","done":false}
-{"mint":"8soJdttHCB4XDHJDj12rF8un2PHitggPUnHEba4Lpump","sym":"sponge","name":"Spongebob Squarepants","t":1796691868,"utc":"2026-12-08T01:04:28Z","mcap_sol":28.88702997213311,"src":"pumpportal","done":false}
-{"mint":"5pnVBFkvx9pNWKnxdjNhthLCHhZX7Kg9PviCtZJPpyqz","sym":"PUMPMAS","name":"Pumpmas","t":1796691869,"utc":"2026-12-08T01:04:29Z","mcap_sol":27.990679988506507,"src":"pumpportal","done":false}
-{"mint":"Ek19MZQTzQrPVBU17H6Niamrfb73KMLY52ZGxEw7ttAP","sym":"UI","name":"Useful Inu","t":1796691871,"utc":"2026-12-08T01:04:31Z","mcap_sol":27.962675437149308,"src":"pumpportal","done":false}
-{"mint":"2Rvi57bcrSXwpb1P7UExrXTxh7dr7N8JmP7khE7jpump","sym":"JENSON","name":"PepeJensonisBack","t":1796691884,"utc":"2026-12-08T01:04:44Z","mcap_sol":28.14338864462131,"src":"pumpportal","done":false}
-{"mint":"7xLgVyJHy7pE8o6Xuft5KG5D3KLLUqZ94KKCProGpump","sym":"sponge","name":"Spongebob Squarepants","t":1796691895,"utc":"2026-12-08T01:04:55Z","mcap_sol":29.830218088096093,"src":"pumpportal","done":false}
-{"mint":"4tBBkBcVL4SGNMZwnSmD4zdv9VGzUCAy4Jw4FY51pump","sym":"Comeandsee","name":"The Chosen","t":1796691900,"utc":"2026-12-08T01:05:00Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":false}
-{"mint":"FvKpUiDG1JPirn5Ug9981cMGsLjbno66KnXZdeydBng","sym":"callout","name":"one callout can change your life","t":1796691906,"utc":"2026-12-08T01:05:06Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
-{"mint":"3ntC27THegNdTSYG1ddp1vvabtj9MmxPtMMX6nnnDPoD","sym":"XP","name":"XP Coin","t":1796691907,"utc":"2026-12-08T01:05:07Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
-{"mint":"5qcG6r7bXZxLVgKdza5xiW1rddr2B939naL8HxYCpump","sym":"$SQUID","name":"Squidward Tentacles","t":1796691918,"utc":"2026-12-08T01:05:18Z","mcap_sol":28.011180106928045,"src":"pumpportal","done":false}
-{"mint":"ERUKXDZQsEw1zhYxYERXZ7HkkMm9Muesk9xpKKGCpump","sym":"JENSON","name":"PepeJensonisBack","t":1796691925,"utc":"2026-12-08T01:05:25Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":false}
-{"mint":"7FGjya28goMHsBor5B1to8Jop5KJEmxCwJzd3SFzpump","sym":"DOGB","name":"Dog Boy","t":1796691934,"utc":"2026-12-08T01:05:34Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":false}
-{"mint":"AYTL7C15ZpkLXTD65R1UpGJL9q4n9qmTAhppUo6Y19mW","sym":"Godzilla","name":"Godzilla Supernova","t":1796691944,"utc":"2026-12-08T01:05:44Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
-{"mint":"2vXK6sURpAAfErgqnoHk1oeVQ8rcPLLpW3VwnDmpsP7D","sym":"Milly","name":"Milly","t":1796691954,"utc":"2026-12-08T01:05:54Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
-{"mint":"CnoTYE3WwV1AFJSvWFCjA5ZotEzqg9yxR3Mu5mJnpump","sym":"OPIUMBIRD","name":"Opium Bird","t":1796691954,"utc":"2026-12-08T01:05:54Z","mcap_sol":44.62577140810664,"src":"pumpportal","done":false}
-{"mint":"H1o3Kp8iqh4ouvySt96Pk96z5b2DzHn9vTrLwmQVpump","sym":"DOUBT","name":"I DOUBT YOU'LL BUY THIS TOKEN","t":1796691964,"utc":"2026-12-08T01:06:04Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":false}
-{"mint":"hBviN34RPbvP6jCoGi6pv1pr9GKxLaB8cCxjnrUpump","sym":"sponge","name":"Spongebob Squarepants","t":1796691964,"utc":"2026-12-08T01:06:04Z","mcap_sol":28.700210543278637,"src":"pumpportal","done":false}
-{"mint":"4dg53W5uTWVdS8KyTGKyRXdArsvp3ZN92o255gxQpump","sym":"OPIUMBIRD","name":"Opium Bird","t":1796691965,"utc":"2026-12-08T01:06:05Z","mcap_sol":29.83021808617079,"src":"pumpportal","done":false}
-{"mint":"AJ75igoKYh3ToWVLeBRXgnjSHhscwSL1DrQx9YN7pump","sym":"OPIUMBIRD","name":"Opium Bird","t":1796691978,"utc":"2026-12-08T01:06:18Z","mcap_sol":29.83021808617079,"src":"pumpportal","done":false}
-{"mint":"4wdqXc194PJkACez48Aa8xyRxmHWXbXdrpmLKUJzpump","sym":"sponge","name":"Spongebob Squarepants","t":1796691979,"utc":"2026-12-08T01:06:19Z","mcap_sol":29.830218088096093,"src":"pumpportal","done":false}
-{"mint":"avsDbj82eQeD1hGyRqMCt8NvXH7kLo4aiGkcG6Bpump","sym":"sponge","name":"Spongebob Squarepants","t":1796691992,"utc":"2026-12-08T01:06:32Z","mcap_sol":29.830218088096093,"src":"pumpportal","done":false}
-{"mint":"9DyEP7q75RyhNvxUiBBZ5YiuQJqFm2Phy6A27eaB4mzf","sym":"TCGPAD","name":"TCGPAD","t":1796692000,"utc":"2026-12-08T01:06:40Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
-{"mint":"ATVMC5woQZJX4k32ri2zptYBuxbjNLnyX4SNaaCXpump","sym":"OPIUMBIRD","name":"Opium Bird","t":1796692000,"utc":"2026-12-08T01:06:40Z","mcap_sol":29.83021808617079,"src":"pumpportal","done":false}
-{"mint":"EyB3CdWESb6iNhYePL4rJgXNt2RjoYdxdSYfuwqGpump","sym":"sponge","name":"Spongebob Squarepants","t":1796692010,"utc":"2026-12-08T01:06:50Z","mcap_sol":29.830218088096093,"src":"pumpportal","done":false}
-{"mint":"boxP3QkcFc11ZDPEkWxuwgzhsYnfwE73X5DZmCApump","sym":"kittylick","name":"Freaky ah","t":1796692010,"utc":"2026-12-08T01:06:50Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":false}
-{"mint":"7AG5kzmFCJb2CBaAVZJoQrEJAC1yqzV2wTgqEMWXpump","sym":"JENSON","name":"PepeJensonisBack","t":1796692011,"utc":"2026-12-08T01:06:51Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":false}
-{"mint":"9TkDYU73VCx8GzMh7eBgK1FJ1Rpfc1GsDP9ESMCPM2Nj","sym":"Cupsey","name":"The Grindoor","t":1796692014,"utc":"2026-12-08T01:06:54Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
-{"mint":"3RhP7YTVKEBCTkkevikPD2vS12YgkmHhNyWgwRhepump","sym":"Apple","name":"Apple","t":1796692015,"utc":"2026-12-08T01:06:55Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
-{"mint":"B6iXpyXo58R6Sifi9ijtgMB1NtAh3JFFAJD7XXqypump","sym":"Qin","name":"Justice for Qin Loiang","t":1796692027,"utc":"2026-12-08T01:07:07Z","mcap_sol":27.962675437149308,"src":"pumpportal","done":false}
-{"mint":"8RJi5iYyRaaWLRUFxSkAYCESG4kA11hK2N2ZTdEjdWas","sym":"CALLY","name":"Cally","t":1796692037,"utc":"2026-12-08T01:07:17Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
-{"mint":"CaUih1wqrzpaDXHYuAgtkc9fPLAQYrjwFmr9KyUBpump","sym":"qLock","name":"qLock","t":1796692037,"utc":"2026-12-08T01:07:17Z","mcap_sol":28.483330226778484,"src":"pumpportal","done":false}
-{"mint":"CkuKetQdhJJ81Fq5ARLQ9ytB2tj8q3s4G7Te8Ec8pump","sym":"JENSON","name":"PepeJensonisBack","t":1796692039,"utc":"2026-12-08T01:07:19Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":false}
-{"mint":"CyC1gePaY9Vqsfraf8UvXBHzKVDBhcatSrEkbMVkpump","sym":"Googoogaga","name":"Goo goo ga ga","t":1796692048,"utc":"2026-12-08T01:07:28Z","mcap_sol":33.75448670917235,"src":"pumpportal","done":false}
-{"mint":"9P3fVA3vGQQzVAv7HsaNWTXa9veqxZSF7a2EHbVaWPdT","sym":"tail","name":"just tail","t":1796692064,"utc":"2026-12-08T01:07:44Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
-{"mint":"8GU2A8EsoAw4s86t4iroEuJtKnA2nLUQCR2285PJpump","sym":"JENSON","name":"PepeJensonisBack","t":1796692090,"utc":"2026-12-08T01:08:10Z","mcap_sol":28.14338864462131,"src":"pumpportal","done":false}
-{"mint":"8SswNKFbZn9JuidqAqNdbq4xritsDBSneFUoNCLJpump","sym":"","name":"","t":1796692096,"utc":"2026-12-08T01:08:16Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
-{"mint":"8NigB1ks36QBndxgWCmFjHMwhKScVCY8vy348K31S2A6","sym":"Fortnite","name":"Where it all started","t":1796692118,"utc":"2026-12-08T01:08:38Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
-{"mint":"59uFgNKkKUGknayKvPCS5LeSVfFWJKtcy9a77jA4BdPe","sym":"QOTTER","name":"Sphincs Otter","t":1796692136,"utc":"2026-12-08T01:08:56Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
-{"mint":"GKsPPf7DvBst6a3kjnne5Ynr9F3cR9DEaatVdG2tpump","sym":"sponge","name":"Spongebob Squarepants","t":1796692153,"utc":"2026-12-08T01:09:13Z","mcap_sol":29.830218088096093,"src":"pumpportal","done":false}
-{"mint":"A8Wvnn5PSFtmpbZr8YWRstrqSzvXFJvDB78CTt98pump","sym":"sponge","name":"Spongebob Squarepants","t":1796692165,"utc":"2026-12-08T01:09:25Z","mcap_sol":29.830218088096093,"src":"pumpportal","done":false}
-{"mint":"DmDE9a8wf6nKX1pz3PYdS9HNKZr12VUafTQbXjtaSSaG","sym":"CALLIONAIRE","name":"Callout Millionaire","t":1796692177,"utc":"2026-12-08T01:09:37Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
-{"mint":"2iGjS9Sc65sJie6v72pGEcZAoDEgLtofsabrmK5Kpump","sym":"LLC","name":"LuluCoin","t":1796692190,"utc":"2026-12-08T01:09:50Z","mcap_sol":27.977405718113747,"src":"pumpportal","done":false}
-{"mint":"FrVhWX3W8CAFi6Zm6c3oAm8KsnVyeYDh3ynoNamWpump","sym":"sponge","name":"Spongebob Squarepants","t":1796692200,"utc":"2026-12-08T01:10:00Z","mcap_sol":29.830218088096093,"src":"pumpportal","done":false}
-{"mint":"HBQAHscfTN1KzqQ9dDJrpViSXMGBRj162MZsBwZGyr3c","sym":"BTC","name":"Bitcoin","t":1796692207,"utc":"2026-12-08T01:10:07Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
-{"mint":"BqY2iGPa4bQgbPh9pXz3Nqe32fsgTk6vP8LMa9nkpump","sym":"sponge","name":"Spongebob Squarepants","t":1796692229,"utc":"2026-12-08T01:10:29Z","mcap_sol":29.830218088096093,"src":"pumpportal","done":false}
-{"mint":"Cx39NZAaPoVzktfX3fmyKLFXjS5oEQAFE1EtZYjzAccH","sym":"TRUMPRING","name":"The Trump Ring","t":1796692230,"utc":"2026-12-08T01:10:30Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
-{"mint":"GXyMU5xyP8kYDsK9gLaDmwCagxLo8ENSnnBF6Lywpump","sym":"JENSON","name":"PepeJensonisBack","t":1796692249,"utc":"2026-12-08T01:10:49Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":false}
-{"mint":"8BeDUmyzwKyLZLBDrtrtzGbTis7wUifRwEjdo3yvpump","sym":"KOLPAD","name":"Kol Pad","t":1796692251,"utc":"2026-12-08T01:10:51Z","mcap_sol":29.830218088096093,"src":"pumpportal","done":false}
-{"mint":"37pgnAfiWTsvBtoMX12aKh6MciR9wk2v8SuagoKVpump","sym":"みみ","name":"mimi","t":1796692254,"utc":"2026-12-08T01:10:54Z","mcap_sol":33.75448670917235,"src":"pumpportal","done":false}
-{"mint":"F5DN2KvUHayfcALBLuLVrU1M9qoGExJS384Z12JHweaA","sym":"CAP","name":"Call And Print","t":1796692266,"utc":"2026-12-08T01:11:06Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
-{"mint":"5k7iGN4HGDNWTBu9RGYhHSX62kCAQkEnzWvUR6Jnpump","sym":"sponge","name":"Spongebob Squarepants","t":1796692275,"utc":"2026-12-08T01:11:15Z","mcap_sol":28.88702997213311,"src":"pumpportal","done":false}
+{"mint":"8juBYhKHdjhD7w8VHVdTZznFfFQuXg7b997Ca9tTpump","sym":"GAMER","name":"The Gamer","t":1796691755,"utc":"2026-12-08T01:02:35Z","mcap_sol":29.83021808617079,"src":"pumpportal","done":true}
+{"mint":"F3Wv5JNnepU42Ec7xjdx6iWMDG8fYYCyXRc9Xaqtpump","sym":"CORTEX","name":"AI Writes Quantum Circuits","t":1796691755,"utc":"2026-12-08T01:02:35Z","mcap_sol":29.074455465638597,"src":"pumpportal","done":true}
+{"mint":"9JpFV4wXzmfdqQ4BFMpqPpzPkKnaKj4RqAAGamHjpump","sym":"Comeandsee","name":"The Chosen","t":1796691763,"utc":"2026-12-08T01:02:43Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":true}
+{"mint":"DDLs87oPpSfnTGdZASpmPLDMYQ7uV5S3FKWiSjLpump","sym":"kittylick","name":"Freaky ah","t":1796691765,"utc":"2026-12-08T01:02:45Z","mcap_sol":28.700210543278637,"src":"pumpportal","done":true}
+{"mint":"CuMhFbeHYsHCYhXAdB57b2ZSCeJmzFT3QeCpqHVppump","sym":"GAMER","name":"The Gamer","t":1796691769,"utc":"2026-12-08T01:02:49Z","mcap_sol":29.83021808617079,"src":"pumpportal","done":true}
+{"mint":"BifgP6MnSyeDPNCR2sci4BcPPwEKQiANDsb28srqpump","sym":"GAMER","name":"The Gamer","t":1796691780,"utc":"2026-12-08T01:03:00Z","mcap_sol":29.83021808617079,"src":"pumpportal","done":true}
+{"mint":"A3qPvYt2d8kGMX5H5GM3SSi6pZK3GZfc8yip2dtQEJGd","sym":"GAMOOR","name":"The Gamoor","t":1796691781,"utc":"2026-12-08T01:03:01Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":true}
+{"mint":"DDLbJm7bsv7h5aG2jAd8E3qDpDHbjWdvKAsc7hZdpump","sym":"Barron","name":"Official Barron Trump","t":1796691793,"utc":"2026-12-08T01:03:13Z","mcap_sol":49.39853054425251,"src":"pumpportal","done":true}
+{"mint":"4A4x3ecrg5HJvm2Zmhpk93ZRVWBEKmC8RTCBKkDYpump","sym":"Comeandsee","name":"The Chosen","t":1796691798,"utc":"2026-12-08T01:03:18Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":true}
+{"mint":"qwnUSDw9m7rGXix8vhYDKswKNDSbpZVq4HndPgkpump","sym":"PSTW","name":"PepeStandsWithJenson","t":1796691802,"utc":"2026-12-08T01:03:22Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":true}
+{"mint":"Cm5aaL5mRigufAG3AFt2DPCPmjqYf6Tun97XFwfepump","sym":"DOGB","name":"Dog Boy","t":1796691804,"utc":"2026-12-08T01:03:24Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":true}
+{"mint":"4mGS7Y1iMvY5SMKFfwxMm49xxDoAmF45EVGwwqeEpump","sym":"TRELL","name":"Justice for Trell","t":1796691807,"utc":"2026-12-08T01:03:27Z","mcap_sol":32.55175140607307,"src":"pumpportal","done":true}
+{"mint":"fmpbC8QiBthi1FtevrgZUeLCojKPRmtHsbK3EHjpump","sym":"CVDDOWN","name":"CVD Down","t":1796691817,"utc":"2026-12-08T01:03:37Z","mcap_sol":34.266565324946264,"src":"pumpportal","done":true}
+{"mint":"EfheuUWwgGZEe7RsbGnNKGSk7A6f6QcwRRJrTpSQpump","sym":"MAS","name":"Mas","t":1796691832,"utc":"2026-12-08T01:03:52Z","mcap_sol":29.224832227754032,"src":"pumpportal","done":true}
+{"mint":"CwG9bmfP3SheSxzUxoWB1rA6UzzH6iJFPWxMwZDgpump","sym":"sponge","name":"Spongebob Squarepants","t":1796691835,"utc":"2026-12-08T01:03:55Z","mcap_sol":28.88702997213311,"src":"pumpportal","done":true}
+{"mint":"B9h1icS2mHzUaagQq1HEbBR87Cbqp1sHzfNRjLyKpump","sym":"sponge","name":"Spongebob Squarepants","t":1796691853,"utc":"2026-12-08T01:04:13Z","mcap_sol":28.88702997213311,"src":"pumpportal","done":true}
+{"mint":"8soJdttHCB4XDHJDj12rF8un2PHitggPUnHEba4Lpump","sym":"sponge","name":"Spongebob Squarepants","t":1796691868,"utc":"2026-12-08T01:04:28Z","mcap_sol":28.88702997213311,"src":"pumpportal","done":true}
+{"mint":"5pnVBFkvx9pNWKnxdjNhthLCHhZX7Kg9PviCtZJPpyqz","sym":"PUMPMAS","name":"Pumpmas","t":1796691869,"utc":"2026-12-08T01:04:29Z","mcap_sol":27.990679988506507,"src":"pumpportal","done":true}
+{"mint":"Ek19MZQTzQrPVBU17H6Niamrfb73KMLY52ZGxEw7ttAP","sym":"UI","name":"Useful Inu","t":1796691871,"utc":"2026-12-08T01:04:31Z","mcap_sol":27.962675437149308,"src":"pumpportal","done":true}
+{"mint":"2Rvi57bcrSXwpb1P7UExrXTxh7dr7N8JmP7khE7jpump","sym":"JENSON","name":"PepeJensonisBack","t":1796691884,"utc":"2026-12-08T01:04:44Z","mcap_sol":28.14338864462131,"src":"pumpportal","done":true}
+{"mint":"7xLgVyJHy7pE8o6Xuft5KG5D3KLLUqZ94KKCProGpump","sym":"sponge","name":"Spongebob Squarepants","t":1796691895,"utc":"2026-12-08T01:04:55Z","mcap_sol":29.830218088096093,"src":"pumpportal","done":true}
+{"mint":"4tBBkBcVL4SGNMZwnSmD4zdv9VGzUCAy4Jw4FY51pump","sym":"Comeandsee","name":"The Chosen","t":1796691900,"utc":"2026-12-08T01:05:00Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":true}
+{"mint":"FvKpUiDG1JPirn5Ug9981cMGsLjbno66KnXZdeydBng","sym":"callout","name":"one callout can change your life","t":1796691906,"utc":"2026-12-08T01:05:06Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":true}
+{"mint":"3ntC27THegNdTSYG1ddp1vvabtj9MmxPtMMX6nnnDPoD","sym":"XP","name":"XP Coin","t":1796691907,"utc":"2026-12-08T01:05:07Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":true}
+{"mint":"5qcG6r7bXZxLVgKdza5xiW1rddr2B939naL8HxYCpump","sym":"$SQUID","name":"Squidward Tentacles","t":1796691918,"utc":"2026-12-08T01:05:18Z","mcap_sol":28.011180106928045,"src":"pumpportal","done":true}
+{"mint":"ERUKXDZQsEw1zhYxYERXZ7HkkMm9Muesk9xpKKGCpump","sym":"JENSON","name":"PepeJensonisBack","t":1796691925,"utc":"2026-12-08T01:05:25Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":true}
+{"mint":"7FGjya28goMHsBor5B1to8Jop5KJEmxCwJzd3SFzpump","sym":"DOGB","name":"Dog Boy","t":1796691934,"utc":"2026-12-08T01:05:34Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":true}
+{"mint":"AYTL7C15ZpkLXTD65R1UpGJL9q4n9qmTAhppUo6Y19mW","sym":"Godzilla","name":"Godzilla Supernova","t":1796691944,"utc":"2026-12-08T01:05:44Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":true}
+{"mint":"2vXK6sURpAAfErgqnoHk1oeVQ8rcPLLpW3VwnDmpsP7D","sym":"Milly","name":"Milly","t":1796691954,"utc":"2026-12-08T01:05:54Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":true}
+{"mint":"CnoTYE3WwV1AFJSvWFCjA5ZotEzqg9yxR3Mu5mJnpump","sym":"OPIUMBIRD","name":"Opium Bird","t":1796691954,"utc":"2026-12-08T01:05:54Z","mcap_sol":44.62577140810664,"src":"pumpportal","done":true}
+{"mint":"H1o3Kp8iqh4ouvySt96Pk96z5b2DzHn9vTrLwmQVpump","sym":"DOUBT","name":"I DOUBT YOU'LL BUY THIS TOKEN","t":1796691964,"utc":"2026-12-08T01:06:04Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":true}
+{"mint":"hBviN34RPbvP6jCoGi6pv1pr9GKxLaB8cCxjnrUpump","sym":"sponge","name":"Spongebob Squarepants","t":1796691964,"utc":"2026-12-08T01:06:04Z","mcap_sol":28.700210543278637,"src":"pumpportal","done":true}
+{"mint":"4dg53W5uTWVdS8KyTGKyRXdArsvp3ZN92o255gxQpump","sym":"OPIUMBIRD","name":"Opium Bird","t":1796691965,"utc":"2026-12-08T01:06:05Z","mcap_sol":29.83021808617079,"src":"pumpportal","done":true}
+{"mint":"AJ75igoKYh3ToWVLeBRXgnjSHhscwSL1DrQx9YN7pump","sym":"OPIUMBIRD","name":"Opium Bird","t":1796691978,"utc":"2026-12-08T01:06:18Z","mcap_sol":29.83021808617079,"src":"pumpportal","done":true}
+{"mint":"4wdqXc194PJkACez48Aa8xyRxmHWXbXdrpmLKUJzpump","sym":"sponge","name":"Spongebob Squarepants","t":1796691979,"utc":"2026-12-08T01:06:19Z","mcap_sol":29.830218088096093,"src":"pumpportal","done":true}
+{"mint":"avsDbj82eQeD1hGyRqMCt8NvXH7kLo4aiGkcG6Bpump","sym":"sponge","name":"Spongebob Squarepants","t":1796691992,"utc":"2026-12-08T01:06:32Z","mcap_sol":29.830218088096093,"src":"pumpportal","done":true}
+{"mint":"9DyEP7q75RyhNvxUiBBZ5YiuQJqFm2Phy6A27eaB4mzf","sym":"TCGPAD","name":"TCGPAD","t":1796692000,"utc":"2026-12-08T01:06:40Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":true}
+{"mint":"ATVMC5woQZJX4k32ri2zptYBuxbjNLnyX4SNaaCXpump","sym":"OPIUMBIRD","name":"Opium Bird","t":1796692000,"utc":"2026-12-08T01:06:40Z","mcap_sol":29.83021808617079,"src":"pumpportal","done":true}
+{"mint":"EyB3CdWESb6iNhYePL4rJgXNt2RjoYdxdSYfuwqGpump","sym":"sponge","name":"Spongebob Squarepants","t":1796692010,"utc":"2026-12-08T01:06:50Z","mcap_sol":29.830218088096093,"src":"pumpportal","done":true}
+{"mint":"boxP3QkcFc11ZDPEkWxuwgzhsYnfwE73X5DZmCApump","sym":"kittylick","name":"Freaky ah","t":1796692010,"utc":"2026-12-08T01:06:50Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":true}
+{"mint":"7AG5kzmFCJb2CBaAVZJoQrEJAC1yqzV2wTgqEMWXpump","sym":"JENSON","name":"PepeJensonisBack","t":1796692011,"utc":"2026-12-08T01:06:51Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":true}
+{"mint":"9TkDYU73VCx8GzMh7eBgK1FJ1Rpfc1GsDP9ESMCPM2Nj","sym":"Cupsey","name":"The Grindoor","t":1796692014,"utc":"2026-12-08T01:06:54Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":true}
+{"mint":"3RhP7YTVKEBCTkkevikPD2vS12YgkmHhNyWgwRhepump","sym":"Apple","name":"Apple","t":1796692015,"utc":"2026-12-08T01:06:55Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":true}
+{"mint":"B6iXpyXo58R6Sifi9ijtgMB1NtAh3JFFAJD7XXqypump","sym":"Qin","name":"Justice for Qin Loiang","t":1796692027,"utc":"2026-12-08T01:07:07Z","mcap_sol":27.962675437149308,"src":"pumpportal","done":true}
+{"mint":"8RJi5iYyRaaWLRUFxSkAYCESG4kA11hK2N2ZTdEjdWas","sym":"CALLY","name":"Cally","t":1796692037,"utc":"2026-12-08T01:07:17Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":true}
+{"mint":"CaUih1wqrzpaDXHYuAgtkc9fPLAQYrjwFmr9KyUBpump","sym":"qLock","name":"qLock","t":1796692037,"utc":"2026-12-08T01:07:17Z","mcap_sol":28.483330226778484,"src":"pumpportal","done":true}
+{"mint":"CkuKetQdhJJ81Fq5ARLQ9ytB2tj8q3s4G7Te8Ec8pump","sym":"JENSON","name":"PepeJensonisBack","t":1796692039,"utc":"2026-12-08T01:07:19Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":true}
+{"mint":"CyC1gePaY9Vqsfraf8UvXBHzKVDBhcatSrEkbMVkpump","sym":"Googoogaga","name":"Goo goo ga ga","t":1796692048,"utc":"2026-12-08T01:07:28Z","mcap_sol":33.75448670917235,"src":"pumpportal","done":true}
+{"mint":"9P3fVA3vGQQzVAv7HsaNWTXa9veqxZSF7a2EHbVaWPdT","sym":"tail","name":"just tail","t":1796692064,"utc":"2026-12-08T01:07:44Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":true}
+{"mint":"8GU2A8EsoAw4s86t4iroEuJtKnA2nLUQCR2285PJpump","sym":"JENSON","name":"PepeJensonisBack","t":1796692090,"utc":"2026-12-08T01:08:10Z","mcap_sol":28.14338864462131,"src":"pumpportal","done":true}
+{"mint":"8SswNKFbZn9JuidqAqNdbq4xritsDBSneFUoNCLJpump","sym":"","name":"","t":1796692096,"utc":"2026-12-08T01:08:16Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":true}
+{"mint":"8NigB1ks36QBndxgWCmFjHMwhKScVCY8vy348K31S2A6","sym":"Fortnite","name":"Where it all started","t":1796692118,"utc":"2026-12-08T01:08:38Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":true}
+{"mint":"59uFgNKkKUGknayKvPCS5LeSVfFWJKtcy9a77jA4BdPe","sym":"QOTTER","name":"Sphincs Otter","t":1796692136,"utc":"2026-12-08T01:08:56Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":true}
+{"mint":"GKsPPf7DvBst6a3kjnne5Ynr9F3cR9DEaatVdG2tpump","sym":"sponge","name":"Spongebob Squarepants","t":1796692153,"utc":"2026-12-08T01:09:13Z","mcap_sol":29.830218088096093,"src":"pumpportal","done":true}
+{"mint":"A8Wvnn5PSFtmpbZr8YWRstrqSzvXFJvDB78CTt98pump","sym":"sponge","name":"Spongebob Squarepants","t":1796692165,"utc":"2026-12-08T01:09:25Z","mcap_sol":29.830218088096093,"src":"pumpportal","done":true}
+{"mint":"DmDE9a8wf6nKX1pz3PYdS9HNKZr12VUafTQbXjtaSSaG","sym":"CALLIONAIRE","name":"Callout Millionaire","t":1796692177,"utc":"2026-12-08T01:09:37Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":true}
+{"mint":"2iGjS9Sc65sJie6v72pGEcZAoDEgLtofsabrmK5Kpump","sym":"LLC","name":"LuluCoin","t":1796692190,"utc":"2026-12-08T01:09:50Z","mcap_sol":27.977405718113747,"src":"pumpportal","done":true}
+{"mint":"FrVhWX3W8CAFi6Zm6c3oAm8KsnVyeYDh3ynoNamWpump","sym":"sponge","name":"Spongebob Squarepants","t":1796692200,"utc":"2026-12-08T01:10:00Z","mcap_sol":29.830218088096093,"src":"pumpportal","done":true}
+{"mint":"HBQAHscfTN1KzqQ9dDJrpViSXMGBRj162MZsBwZGyr3c","sym":"BTC","name":"Bitcoin","t":1796692207,"utc":"2026-12-08T01:10:07Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":true}
+{"mint":"BqY2iGPa4bQgbPh9pXz3Nqe32fsgTk6vP8LMa9nkpump","sym":"sponge","name":"Spongebob Squarepants","t":1796692229,"utc":"2026-12-08T01:10:29Z","mcap_sol":29.830218088096093,"src":"pumpportal","done":true}
+{"mint":"Cx39NZAaPoVzktfX3fmyKLFXjS5oEQAFE1EtZYjzAccH","sym":"TRUMPRING","name":"The Trump Ring","t":1796692230,"utc":"2026-12-08T01:10:30Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":true}
+{"mint":"GXyMU5xyP8kYDsK9gLaDmwCagxLo8ENSnnBF6Lywpump","sym":"JENSON","name":"PepeJensonisBack","t":1796692249,"utc":"2026-12-08T01:10:49Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":true}
+{"mint":"8BeDUmyzwKyLZLBDrtrtzGbTis7wUifRwEjdo3yvpump","sym":"KOLPAD","name":"Kol Pad","t":1796692251,"utc":"2026-12-08T01:10:51Z","mcap_sol":29.830218088096093,"src":"pumpportal","done":true}
+{"mint":"37pgnAfiWTsvBtoMX12aKh6MciR9wk2v8SuagoKVpump","sym":"みみ","name":"mimi","t":1796692254,"utc":"2026-12-08T01:10:54Z","mcap_sol":33.75448670917235,"src":"pumpportal","done":true}
+{"mint":"F5DN2KvUHayfcALBLuLVrU1M9qoGExJS384Z12JHweaA","sym":"CAP","name":"Call And Print","t":1796692266,"utc":"2026-12-08T01:11:06Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":true}
+{"mint":"5k7iGN4HGDNWTBu9RGYhHSX62kCAQkEnzWvUR6Jnpump","sym":"sponge","name":"Spongebob Squarepants","t":1796692275,"utc":"2026-12-08T01:11:15Z","mcap_sol":28.88702997213311,"src":"pumpportal","done":true}
+{"mint":"H4bYfRBmN6wGHt9UPiKQ4gzwCiA2Tt5wNveJzAAzQm74","sym":"","name":"","t":1796696888,"utc":"2026-12-08T02:28:08Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":true}
+{"mint":"7VT6XRa9U9WqrjRGYNmC7k9mREyZv3Mk4LJrsjPtpump","sym":"Rizzo","name":"Rizzo the Rat","t":1796696900,"utc":"2026-12-08T02:28:20Z","mcap_sol":29.83021808617079,"src":"pumpportal","done":true}
+{"mint":"Gd3TZ1ac4nYoU4PJQWezWXjmdA8S3iqSHb8RVf4qpump","sym":"GTA6","name":"GTA 6 PC","t":1796696901,"utc":"2026-12-08T02:28:21Z","mcap_sol":28.483330226778484,"src":"pumpportal","done":true}
+{"mint":"2NA6jnp1nPbekcsJndRXqV3JJXyeg9MwkZwQrJjfpump","sym":"im sorry","name":"im sorry","t":1796696905,"utc":"2026-12-08T02:28:25Z","mcap_sol":33.75448670917235,"src":"pumpportal","done":true}
+{"mint":"3ByX85wGGCcaepmU76Hs2WKPz54QzjSmfve6XKCRpump","sym":"McLaren ","name":"Mclaren 720 s","t":1796696907,"utc":"2026-12-08T02:28:27Z","mcap_sol":27.977405718113747,"src":"pumpportal","done":true}
+{"mint":"7sqiV1Z3n6kspX7LQFCGnxy69bvFnQKsb2s8veVpump","sym":"FI","name":"Fat Inu","t":1796696926,"utc":"2026-12-08T02:28:46Z","mcap_sol":28.42111777121757,"src":"pumpportal","done":true}
+{"mint":"6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx","sym":"","name":"","t":1796696937,"utc":"2026-12-08T02:28:57Z","mcap_sol":6035.94621023151,"src":"pumpportal","done":true}
+{"mint":"9ih2MtNm2qztKULSYdZJsec4XEZYqc27TQL1fiQ7pump","sym":"SHEEP","name":"The Sheep","t":1796696951,"utc":"2026-12-08T02:29:11Z","mcap_sol":29.83021808617079,"src":"pumpportal","done":true}
+{"mint":"sWgx73yeFJ5HnzuNWoXVAarMTd51y8XzUqmQ9tJpump","sym":"2","name":"2","t":1796696951,"utc":"2026-12-08T02:29:11Z","mcap_sol":31.762049165059267,"src":"pumpportal","done":true}
+{"mint":"3eBNmZPSPVHpBik1q4smmfwFNqxmK8M8Mvke1QDxpump","sym":"Holmes","name":"Theranos 2.0","t":1796696964,"utc":"2026-12-08T02:29:24Z","mcap_sol":28.32838987952275,"src":"pumpportal","done":false}
+{"mint":"H8oantjpVeKb1nLJt19KKVUwadXMqAPCd4ku5nZqmo6R","sym":"CALLMAS","name":"Callmas","t":1796696974,"utc":"2026-12-08T02:29:34Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
+{"mint":"bbnU1hhAouPxRgRcHWPt2QSJuKShhwK9kGqzmREBpMa","sym":"PiedPiper","name":"The Pied Piper","t":1796697003,"utc":"2026-12-08T02:30:03Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
+{"mint":"5TYHYnNKCrqpPoNnV4sJPZFg4rnwQ3PGXxfxpcDrVdfh","sym":"CALL","name":"Call This","t":1796697016,"utc":"2026-12-08T02:30:16Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
+{"mint":"81ffxZGBeaKQsWH84DMpkMLBaYMazCe6vgQ3QmXpump","sym":"cludy","name":"Cludy","t":1796697019,"utc":"2026-12-08T02:30:19Z","mcap_sol":30.711333060142813,"src":"pumpportal","done":false}
+{"mint":"EeFtioZdBiku1yfhnPEHMRn9nVMyS8zWzjhjioH16yaP","sym":"Caller","name":"Caller","t":1796697028,"utc":"2026-12-08T02:30:28Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
+{"mint":"DKRLw6cXA5ci4ZhzrBiau2whMjfnG6EFfq3XZ7XWFQRW","sym":"HACHI","name":"ฮาชิ","t":1796697038,"utc":"2026-12-08T02:30:38Z","mcap_sol":33.75448670917235,"src":"pumpportal","done":false}
+{"mint":"FLCanu5GXZQ6CWgeN9RZmM4q2LUToeDiyUjepmG3pump","sym":"goodbye","name":"i failed myself and god","t":1796697042,"utc":"2026-12-08T02:30:42Z","mcap_sol":29.262487023795128,"src":"pumpportal","done":false}
+{"mint":"AWvmbLAkpEYCm2BUDL6P1CGCDtHEEqgiYHgbzGzkpump","sym":"SpaceX","name":"SpaceX","t":1796697053,"utc":"2026-12-08T02:30:53Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
+{"mint":"3ZNn5BjBEGsZdKTDJxRwiowMkKhC23KS2AcWtTDxhn2z","sym":"krill","name":"the krill","t":1796697061,"utc":"2026-12-08T02:31:01Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
+{"mint":"AojPQG23VEzLqHqZXx9CrMiQPACGQWupkMLvsCk7pump","sym":"MOMSOL","name":"Mom Took My Solana 😩🥺😡","t":1796697082,"utc":"2026-12-08T02:31:22Z","mcap_sol":28.069557848389476,"src":"pumpportal","done":false}
+{"mint":"GMo5tiTxrk5kGWAgWDGZxYuQx9wHBapRP9CzGxs3c3ZD","sym":"","name":"","t":1796697090,"utc":"2026-12-08T02:31:30Z","mcap_sol":6036.040647601255,"src":"pumpportal","done":false}
+{"mint":"9pNxnaA1NjPesDQZQUjvHt6qyGhF4J5ZS5tTJyXfpump","sym":"FATFART","name":"FATFART","t":1796697112,"utc":"2026-12-08T02:31:52Z","mcap_sol":28.42111777121757,"src":"pumpportal","done":false}
+{"mint":"AUJPda8LAbHZ4MTxL8U79tpVfKv937TQ2cJhNP2Xpump","sym":"SpaceX","name":"SpaceX","t":1796697116,"utc":"2026-12-08T02:31:56Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
+{"mint":"E44Qe2sznfGMJV9rKLyTEcPXdSwoCHjXYPoyYZMvorhg","sym":"buni","name":"buni","t":1796697124,"utc":"2026-12-08T02:32:04Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
+{"mint":"5RuR4whaU32Q8TRpsS7qcbTmkNaz5SYXwYgbaBrBankq","sym":"6ix9ine","name":"6ix9ine","t":1796697126,"utc":"2026-12-08T02:32:06Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
+{"mint":"78pCDzaNmQnn4nJfwdLHptFKvMexzcFEoyNN9JR3NeUH","sym":"CALLCENTER","name":"Call Center","t":1796697144,"utc":"2026-12-08T02:32:24Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
+{"mint":"FStDwk7qbjtGu1kjVjrGmbe3VfC17KCBXghtMbDipump","sym":"SpaceX","name":"SpaceX","t":1796697176,"utc":"2026-12-08T02:32:56Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
+{"mint":"Gix9NvgMxrHrvaDahtsGkQc2W5k2qFmgzYcqbi5pump","sym":"","name":"","t":1796697182,"utc":"2026-12-08T02:33:02Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
+{"mint":"4Zf3478HXgcx74kVd8Ufgfq8fQNnBxs7zfnamtAHAiDb","sym":"SI","name":"Sheep Inu","t":1796697191,"utc":"2026-12-08T02:33:11Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
+{"mint":"3yJ7pdCVZ7or2bhbKALxkndr7r1mNwkinxkefkqKpump","sym":"$RIZZMAS","name":"67 Rizzmas","t":1796697219,"utc":"2026-12-08T02:33:39Z","mcap_sol":28.0524262852812,"src":"pumpportal","done":false}
+{"mint":"DdEdj5jVym6B3QLwZvQ8JEib3QPHKpcpNXuCw4WXUzBW","sym":"OFFSEVEN","name":"Offsides Seven","t":1796697220,"utc":"2026-12-08T02:33:40Z","mcap_sol":28.32838988139894,"src":"pumpportal","done":false}
+{"mint":"DjC2gg2Q5Chapjmhi6BSHDPcQp8iBvwWnaAggWTtpump","sym":"SI","name":"ITS HATING ON PUMP WHY PAIR ","t":1796697229,"utc":"2026-12-08T02:33:49Z","mcap_sol":33.75448670917235,"src":"pumpportal","done":false}
+{"mint":"5XZuyjDDkiA7BEFB2s7vx9LvQPEQu3M9pn9SapBLyfk6","sym":"ANSEM","name":"The Black Bull","t":1796697247,"utc":"2026-12-08T02:34:07Z","mcap_sol":49.39853054425251,"src":"pumpportal","done":false}
+{"mint":"HwQDP7RFJfC7QCxuSBezuVPMFmza8x7Sc8EPsAYYkyiz","sym":"GRINDOOR","name":"Cupsey The Grindoor","t":1796697261,"utc":"2026-12-08T02:34:21Z","mcap_sol":42.847943103234876,"src":"pumpportal","done":false}
+{"mint":"ASRtY3Vp9LsCChSM2JuZ9Pr7fqZuHoWKhGdV3LLUpump","sym":"i quit","name":"i quit","t":1796697265,"utc":"2026-12-08T02:34:25Z","mcap_sol":28.14338864462131,"src":"pumpportal","done":false}
+{"mint":"EYV4uX985CSdisQ2M2B6xRxkwreUKzFcS7BhQJkZG95D","sym":"NCAT","name":"Nokia Cat","t":1796697294,"utc":"2026-12-08T02:34:54Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
+{"mint":"4Pk9fKRr2k7tT2X1A79j8uSBEm6WU15faTjYpMcxdS2E","sym":"COS","name":"Chief Of Staff","t":1796697322,"utc":"2026-12-08T02:35:22Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
+{"mint":"4RqHP93cGBkqP7M7JjXAJkesii4yMBQdhKkSZxC5pump","sym":"CHINA","name":"China","t":1796697333,"utc":"2026-12-08T02:35:33Z","mcap_sol":28.8987263125194,"src":"pumpportal","done":false}
+{"mint":"5mZbByLBVepHiw6vUFbfb33aizsemsjifkVcg47aJ9XE","sym":"Draft","name":"TraderDraft","t":1796697340,"utc":"2026-12-08T02:35:40Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
+{"mint":"4ni17CFYMYxqMJsr3GeTJN2QXvMzv6k4UTYQcsAopump","sym":"SI","name":"Sheep Intelligence","t":1796697341,"utc":"2026-12-08T02:35:41Z","mcap_sol":29.83021808617079,"src":"pumpportal","done":false}
+{"mint":"3KvucwvG6R9pqECBDt2mJJyU1brJzcMAfsGSpi8cpump","sym":"SI","name":"Sheep Intelligence","t":1796697351,"utc":"2026-12-08T02:35:51Z","mcap_sol":29.83021808617079,"src":"pumpportal","done":false}
+{"mint":"AcmQqQ9kcuShWavGjavb99iJoztseJZdPXMa1tbApump","sym":"DATA","name":"datafun","t":1796697379,"utc":"2026-12-08T02:36:19Z","mcap_sol":30.788557818439926,"src":"pumpportal","done":false}
+{"mint":"6MjHXsgePd7W1zPua3xQAWkP1LHoqji7uMiyNKd4pump","sym":"Trencher","name":"The Trencher","t":1796697382,"utc":"2026-12-08T02:36:22Z","mcap_sol":37.921181193072194,"src":"pumpportal","done":false}
+{"mint":"EGGxMSpW5V4bjcguLwQPNZZuGkFgXFrXGxeTKYvzLdFu","sym":"Trencher","name":"The Trencher","t":1796697392,"utc":"2026-12-08T02:36:32Z","mcap_sol":27.958993476234856,"src":"pumpportal","done":false}
+{"mint":"3g2dAGG9eYWs1tUwoCgdXC6N3Dk6DVtFnGhj2zacRzho","sym":"","name":"","t":1796697421,"utc":"2026-12-08T02:37:01Z","mcap_sol":33.74868348894901,"src":"pumpportal","done":false}
+{"mint":"ZMGEoBQpNKns6MEt1ewooeQAnyeb2a411aED8iHpump","sym":"SPOUT","name":"SPOUT","t":1796697443,"utc":"2026-12-08T02:37:23Z","mcap_sol":29.83021808617079,"src":"pumpportal","done":false}
+{"mint":"Gwj9keQnEZNbgbnAYcmbYptbbtdZzxrVaEU38XEfpump","sym":"GIVETOKEN","name":"GIve Us The Token","t":1796697449,"utc":"2026-12-08T02:37:29Z","mcap_sol":28.32838987952275,"src":"pumpportal","done":false}
+{"mint":"x1bw2KxchUpJpTD5cdXAf82arTfgmNaqZUjCaAApump","sym":"shep","name":"shep","t":1796697465,"utc":"2026-12-08T02:37:45Z","mcap_sol":29.83021808617079,"src":"pumpportal","done":false}
+{"mint":"3N6oXaBvhdLkeZ9cfYZxjR76GhrA3nJCXWk2RV8upump","sym":"BigFish","name":"TUNA","t":1796697477,"utc":"2026-12-08T02:37:57Z","mcap_sol":29.262487023795128,"src":"pumpportal","done":false}
