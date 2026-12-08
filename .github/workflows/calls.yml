@@ -26,6 +26,25 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      - name: Comprobar token de Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json, os, sys, urllib.error, urllib.request
+          tok = os.environ.get("TELEGRAM_BOT_TOKEN")
+          if not tok:
+              sys.exit("falta TELEGRAM_BOT_TOKEN en los secrets")
+          try:
+              with urllib.request.urlopen("https://api.telegram.org/bot%s/getMe" % tok, timeout=20) as r:
+                  me = json.loads(r.read().decode())["result"]
+          except urllib.error.HTTPError as exc:
+              sys.exit("token de Telegram rechazado (HTTP %s)" % exc.code)
+          except Exception as exc:
+              sys.exit("no se pudo comprobar Telegram: %s" % type(exc).__name__)
+          print("Telegram OK: @%s" % me.get("username"))
+          PY
+
       - name: Escuchar pump.fun, evaluar y publicar
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
