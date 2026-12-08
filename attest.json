@@ -1,8 +1,8 @@
 {
-  "sha256": "5cc06f1a2496e4dbaf97a4f4c2cbb4cef97cf0b654f35448cdf24f0f11a817e8",
+  "sha256": "cae3a2d1b85e969de3ce4a7fb38097a9ee5196a4a8c760547808c65f9376841e",
   "rows": 12,
   "schema": 1,
-  "generated_at": "2026-12-08T12:05:56Z",
+  "generated_at": "2026-12-08T13:17:59Z",
   "period": {
     "from": "2026-12-07T19:29:02Z",
     "to": "2026-12-07T22:25:22Z"
