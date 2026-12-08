@@ -103,7 +103,8 @@ def evaluate_pending(watch, args, known, rows):
     pending = 0
     checked = 0
     now = time.time()
-    for item in watch:
+    # Los revisados hace mas tiempo primero, para que ninguno se quede sin turno.
+    for item in sorted(watch, key=lambda r: (r.get("last_try") or 0, r.get("t") or 0)):
         if item.get("done") or item.get("mint") in known:
             continue
         age_min = (now - (item.get("t") or 0)) / 60
