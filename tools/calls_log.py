@@ -83,11 +83,20 @@ def append_log(rows, path=LOG):
     return written
 
 
-def parse_updates(updates, known, bot_id=None):
-    """Convierte mensajes de getUpdates en filas de calls_log."""
+def parse_updates(updates, known, bot_id=None, chat_id=None):
+    """Convierte mensajes de getUpdates en filas de calls_log.
+
+    Solo mira grupos y canales: nunca chats privados con el bot. Si se indica
+    chat_id, se limita a ese grupo.
+    """
     rows = []
     for upd in updates:
         msg = upd.get("message") or upd.get("channel_post") or {}
+        chat = msg.get("chat") or {}
+        if chat.get("type") not in ("group", "supergroup", "channel"):
+            continue
+        if chat_id is not None and chat.get("id") != chat_id:
+            continue
         frm = msg.get("from") or {}
         if bot_id and frm.get("id") == bot_id:
             continue
@@ -98,7 +107,7 @@ def parse_updates(updates, known, bot_id=None):
         for mint in mints:
             rows.append({
                 "t": msg.get("date"),
-                "chat_id": (msg.get("chat") or {}).get("id"),
+                "chat_id": chat.get("id"),
                 "msg_id": msg.get("message_id"),
                 "user_id": frm.get("id"),
                 "username": frm.get("username") or frm.get("first_name"),
@@ -152,7 +161,9 @@ def main():
         return 2
 
     known = known_mints()
-    rows = parse_updates(updates, known, bot_id)
+    chat_env = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    chat_id = int(chat_env) if chat_env.lstrip("-").isdigit() else None
+    rows = parse_updates(updates, known, bot_id, chat_id)
     written = append_log(rows)
     if written:
         print("Registradas %d calls:" % len(written))

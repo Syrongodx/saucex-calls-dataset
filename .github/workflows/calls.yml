@@ -60,6 +60,7 @@ jobs:
       - name: Registrar calls de miembros (ranking)
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python tools/calls_log.py --read
 
       - name: Guardar datos en el repo
