@@ -18,6 +18,7 @@ Variables de entorno: TELEGRAM_BOT_TOKEN (obligatoria), TELEGRAM_CHAT_ID
 """
 
 import argparse
+import html
 import json
 import os
 import sqlite3
@@ -51,6 +52,7 @@ CREATE TABLE IF NOT EXISTS calls (
     peak     REAL DEFAULT 1.0,
     last     REAL,
     last_t   INTEGER,
+    ms       TEXT,
     UNIQUE(chat_id, msg_id, mint)
 );
 CREATE INDEX IF NOT EXISTS calls_user ON calls(user_id);
@@ -77,6 +79,11 @@ def db_open(path=DB):
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.executescript(SCHEMA)
+    try:
+        conn.execute("ALTER TABLE calls ADD COLUMN ms TEXT")
+        conn.commit()
+    except sqlite3.OperationalError:
+        pass
     return conn
 
 
@@ -102,13 +109,61 @@ def api(method, token, params=None, timeout=70):
 
 
 def send(token, chat_id, text, reply_to=None):
-    params = {"chat_id": chat_id, "text": text, "disable_web_page_preview": "true"}
+    send_html(token, chat_id, text, reply_to)
+
+
+def send_html(token, chat_id, text, reply_to=None, buttons=None):
+    params = {"chat_id": chat_id, "text": text, "parse_mode": "HTML",
+              "disable_web_page_preview": "true"}
     if reply_to:
         params["reply_to_message_id"] = reply_to
+    if buttons:
+        params["reply_markup"] = json.dumps({"inline_keyboard": buttons})
     try:
         api("sendMessage", token, params)
     except Exception as exc:
         print("no se pudo enviar a %s: %s" % (chat_id, exc))
+
+
+def send_photo(token, chat_id, photo, caption, reply_to=None, buttons=None):
+    params = {"chat_id": chat_id, "photo": photo, "caption": caption,
+              "parse_mode": "HTML"}
+    if reply_to:
+        params["reply_to_message_id"] = reply_to
+    if buttons:
+        params["reply_markup"] = json.dumps({"inline_keyboard": buttons})
+    try:
+        api("sendPhoto", token, params)
+    except Exception as exc:
+        print("sendPhoto fallo (%s), mando texto" % exc)
+        send_html(token, chat_id, caption, reply_to, buttons)
+
+
+def _multipart(fields, files):
+    boundary = "----saucex%s" % int(time.time() * 1000)
+    body = b""
+    for key, value in fields.items():
+        body += ("--%s\r\nContent-Disposition: form-data; name=\"%s\"\r\n\r\n%s\r\n"
+                 % (boundary, key, value)).encode()
+    for key, (name, payload, ctype) in files.items():
+        body += ("--%s\r\nContent-Disposition: form-data; name=\"%s\"; filename=\"%s\"\r\n"
+                 "Content-Type: %s\r\n\r\n" % (boundary, key, name, ctype)).encode()
+        body += payload + b"\r\n"
+    body += ("--%s--\r\n" % boundary).encode()
+    return body, "multipart/form-data; boundary=%s" % boundary
+
+
+def send_animation(token, chat_id, path, caption, reply_to=None):
+    with open(path, "rb") as fh:
+        payload = fh.read()
+    fields = {"chat_id": chat_id, "caption": caption, "parse_mode": "HTML"}
+    if reply_to:
+        fields["reply_to_message_id"] = reply_to
+    body, ctype = _multipart(fields, {"animation": (os.path.basename(path), payload, "image/gif")})
+    req = urllib.request.Request(API % (token, "sendAnimation"), data=body,
+                                 headers={"Content-Type": ctype})
+    with urllib.request.urlopen(req, timeout=60) as res:
+        return json.loads(res.read().decode("utf-8", "replace"))
 
 
 def token_info(mint):
@@ -136,11 +191,28 @@ def record(conn, chat_id, msg_id, user_id, username, mint, t):
     return cur.rowcount > 0, sym
 
 
-def track(conn, limit=25):
+MILESTONES = (2, 3, 5, 10)
+
+
+def send_milestone(token, chat_id, row, m):
+    path = os.path.join(common.ROOT, "gifs", "x%s.gif" % m)
+    text = "🔥 <b>%s</b> ya va por <b>x%s</b> (call de @%s)" % (
+        html.escape(str(row["sym"] or row["mint"][:6])), m, row["username"] or "anon")
+    try:
+        if os.path.exists(path):
+            send_animation(token, chat_id, path, text)
+        else:
+            send_html(token, chat_id, text)
+        print("hito x%s enviado: %s" % (m, row["mint"][:8]))
+    except Exception as exc:
+        print("hito x%s fallo: %s" % (m, exc))
+
+
+def track(conn, limit=25, token=None, chat_id=None):
     """Actualiza precio y pico de las calls recientes. Devuelve cuantas midio."""
     cut = int(time.time()) - TRACK_DAYS * 86400
     rows = conn.execute(
-        "SELECT id, mint, p0, peak FROM calls WHERE t >= ? AND (peak < 1000) "
+        "SELECT id, mint, sym, username, p0, peak, ms FROM calls WHERE t >= ? AND (peak < 1000) "
         "ORDER BY last_t IS NOT NULL, last_t LIMIT ?", (cut, limit)).fetchall()
     n = 0
     for r in rows:
@@ -149,8 +221,19 @@ def track(conn, limit=25):
             continue
         p0 = r["p0"] or price
         peak = max(r["peak"] or 1.0, price / p0)
-        conn.execute("UPDATE calls SET p0=?, peak=?, last=?, last_t=? WHERE id=?",
-                     (p0, peak, price, int(time.time()), r["id"]))
+        reached = [m for m in MILESTONES if peak >= m]
+        sent = json.loads(r["ms"]) if r["ms"] else None
+        if sent is None:
+            fresh = []  # primera vez: se marcan los hitos ya alcanzados sin avisar
+            new_ms = reached
+        else:
+            fresh = [m for m in reached if m not in sent]
+            new_ms = sorted(set(sent) | set(reached))
+        conn.execute("UPDATE calls SET p0=?, peak=?, last=?, last_t=?, ms=? WHERE id=?",
+                     (p0, peak, price, int(time.time()), json.dumps(new_ms), r["id"]))
+        if fresh and token and chat_id:
+            for m in fresh:
+                send_milestone(token, chat_id, r, m)
         n += 1
         time.sleep(0.3)
     conn.commit()
@@ -226,7 +309,7 @@ def _age(ms):
 
 
 def token_card(mint):
-    """Ficha del token: precio, liquidez, holders, seguridad y enlaces."""
+    """Ficha del token: caption HTML, imagen y botones, listos para sendPhoto."""
     try:
         pair = caller.best_pair(mint) or {}
     except Exception:
@@ -237,13 +320,13 @@ def token_card(mint):
         rug = {}
     base = pair.get("baseToken") or {}
     meta = rug.get("tokenMeta") or {}
-    sym = base.get("symbol") or meta.get("symbol") or mint[:6]
+    sym = html.escape(str(base.get("symbol") or meta.get("symbol") or mint[:6]))
     name = base.get("name") or meta.get("name")
-    lines = ["📣 %s%s" % (sym, " (%s)" % name if name else "")]
+    lines = ["📣 <b>%s</b>%s" % (sym, " (%s)" % html.escape(str(name)) if name else "")]
     price = float(pair.get("priceUsd") or 0) or None
     mc = pair.get("marketCap") or pair.get("fdv")
     if price or mc:
-        lines.append("Precio: %s · MC: %s" % (_price(price), common.fmt_usd(mc)))
+        lines.append("Precio: <b>%s</b> · MC: %s" % (_price(price), common.fmt_usd(mc)))
     liq = (pair.get("liquidity") or {}).get("usd")
     vol = (pair.get("volume") or {}).get("h24")
     if liq or vol:
@@ -265,18 +348,28 @@ def token_card(mint):
             "sí" if rug.get("freezeAuthority") else "no"))
     risks = [r.get("name") for r in (rug.get("risks") or []) if r.get("name")]
     if rug:
-        lines.append("Riesgos: %s" % (", ".join(risks[:3]) if risks else "ninguno detectado"))
-    links = []
-    links.append("DexScreener: %s" % (pair.get("url") or "https://dexscreener.com/solana/%s" % mint))
-    links.append("Axiom: https://axiom.trade/token/%s?chain=sol" % mint)
-    if rug:
-        links.append("RugCheck: https://rugcheck.xyz/tokens/%s" % mint)
+        lines.append("Riesgos: %s" % (html.escape(", ".join(risks[:3])) if risks else "ninguno detectado"))
+    lines.append("CA: <code>%s</code>" % mint)
+    image = (pair.get("info") or {}).get("imageUrl")
+    buttons = [[
+        {"text": "Axiom", "url": "https://axiom.trade/token/%s?chain=sol" % mint},
+        {"text": "DexScreener", "url": pair.get("url") or "https://dexscreener.com/solana/%s" % mint},
+    ], [{"text": "RugCheck", "url": "https://rugcheck.xyz/tokens/%s" % mint}]]
     for soc in ((pair.get("info") or {}).get("socials") or [])[:2]:
-        links.append("%s: %s" % ((soc.get("type") or "web").lower(), soc.get("url")))
-    lines.append("")
-    lines.extend(links)
-    lines.append("CA: %s" % mint)
-    return "\n".join(lines)
+        if soc.get("url"):
+            buttons.append([{"text": str(soc.get("type") or "web").capitalize(), "url": soc["url"]}])
+    return {"caption": "\n".join(lines), "image": image, "buttons": buttons}
+
+
+def card_message(token, chat_id, mint, status, reply_to=None):
+    card = token_card(mint)
+    caption = card["caption"] + "\n\n" + status
+    if len(caption) > 1024:
+        caption = caption[:1020] + "…"
+    if card["image"]:
+        send_photo(token, chat_id, card["image"], caption, reply_to, card["buttons"])
+    else:
+        send_html(token, chat_id, caption, reply_to, card["buttons"])
 
 
 HELP = ("🤖 Bot del grupo\n"
@@ -333,21 +426,21 @@ def handle(conn, token, upd, chat_id, bot_id):
         ok, sym = record(conn, chat["id"], msg.get("message_id"), frm.get("id"),
                          frm.get("username") or frm.get("first_name"), mint,
                          msg.get("date") or int(time.time()))
+        status = "✅ Apuntada de @%s" % user if ok else "ℹ️ Ya estaba apuntada"
         try:
-            card = token_card(mint)
+            card_message(token, chat["id"], mint, status, msg.get("message_id"))
         except Exception as exc:
             print("ficha fallo %s: %s" % (mint[:8], exc))
-            card = "📣 %s" % (sym or mint[:6])
-        status = "✅ Apuntada de @%s" % user if ok else "ℹ️ Ya estaba apuntada"
-        send(token, chat["id"], card + "\n\n" + status, msg.get("message_id"))
+            send(token, chat["id"], "📣 %s\n%s" % (sym or mint[:6], status),
+                 msg.get("message_id"))
 
 
-def tracker_loop(db_path):
+def tracker_loop(db_path, token, chat_id):
     conn = db_open(db_path)
     while True:
         time.sleep(TRACK_SECONDS)
         try:
-            n = track(conn)
+            n = track(conn, token=token, chat_id=chat_id)
             if n:
                 print("tracker: %d picos medidos" % n)
         except Exception as exc:
@@ -382,7 +475,8 @@ def main():
     print("bot @%s en marcha (grupo %s)" % (bot_id, chat_id or "cualquiera"))
 
     if not args.no_track:
-        threading.Thread(target=tracker_loop, args=(args.db,), daemon=True).start()
+        threading.Thread(target=tracker_loop, args=(args.db, token, chat_id),
+                         daemon=True).start()
 
     while True:
         offset = int(meta_get(conn, "offset", 0))
