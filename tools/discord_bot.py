@@ -229,7 +229,13 @@ async def on_message(message):
 @tasks.loop(minutes=10)
 async def tracker():
     try:
-        n = await db_call(core.track, conn, 25)
+        # Conexión propia: medir picos hace llamadas de red y no debe bloquear
+        # los comandos que usan la conexión principal (Discord corta a los 3 s).
+        tconn = await asyncio.to_thread(core.db_open, DB)
+        try:
+            n = await asyncio.to_thread(core.track, tconn, 25)
+        finally:
+            tconn.close()
         if n:
             print("tracker Discord: %d picos medidos" % n)
     except Exception as exc:
@@ -301,6 +307,8 @@ async def pnl(ctx, ca: str = ""):
     mint = await resolve_mint(ctx, ca)
     if not mint:
         return await ctx.send("Uso: `/pnl <contrato>` o responde a una call.")
+    if ctx.interaction:
+        await ctx.defer()
     row = conn.execute("SELECT * FROM calls WHERE mint=? ORDER BY t", (mint,)).fetchone()
     if not row:
         return await ctx.send("No tengo esa call. Pega primero el contrato en el canal.")
@@ -361,6 +369,8 @@ async def th(ctx, ca: str = ""):
     mint = await resolve_mint(ctx, ca)
     if not mint:
         return await ctx.send("Uso: `/th <contrato>`.")
+    if ctx.interaction:
+        await ctx.defer()
     text = await asyncio.to_thread(core.holders_text, mint)
     await ctx.send("```\n%s\n```" % plain(text)[:1900])
 
@@ -370,6 +380,8 @@ async def dev(ctx, ca: str = ""):
     mint = await resolve_mint(ctx, ca)
     if not mint:
         return await ctx.send("Uso: `/dev <contrato>`.")
+    if ctx.interaction:
+        await ctx.defer()
     text = await asyncio.to_thread(core.deployer_text, mint)
     await ctx.send(plain(text)[:1990])
 
@@ -379,6 +391,8 @@ async def price(ctx, ca: str = ""):
     mint = await resolve_mint(ctx, ca)
     if not mint:
         return await ctx.send("Uso: `/price <contrato>`.")
+    if ctx.interaction:
+        await ctx.defer()
     data = await asyncio.to_thread(core.market, mint)
     rug = await asyncio.to_thread(caller.rug_data, mint)
     await ctx.send(embed=token_embed(mint, data, rug), view=token_view(mint, data))
