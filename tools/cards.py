@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Tarjetas PNG del bot: PNL de una call y resumen del grupo.
+
+Se generan en local con Pillow y se envian a Telegram como foto. No dependen
+de ningun servicio de imagenes.
+"""
+
+import os
+import urllib.request
+
+from PIL import Image, ImageDraw, ImageFont
+
+FONT_DIR = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts")
+FONT_SETS = {
+    "bold": ("impact.ttf", "arialbd.ttf", "segoeuib.ttf", "DejaVuSans-Bold.ttf"),
+    "regular": ("arial.ttf", "segoeui.ttf", "DejaVuSans.ttf"),
+    "mono": ("consola.ttf", "cour.ttf", "DejaVuSansMono.ttf"),
+}
+W, H = 1200, 675
+BG_TOP = (13, 17, 28)
+BG_BOTTOM = (24, 12, 38)
+ACCENT = (52, 235, 156)
+RED = (255, 86, 103)
+GOLD = (255, 200, 87)
+MUTED = (150, 158, 175)
+WHITE = (245, 247, 250)
+
+
+def font(kind, size):
+    for name in FONT_SETS.get(kind, FONT_SETS["regular"]):
+        path = os.path.join(FONT_DIR, name)
+        if os.path.exists(path):
+            try:
+                return ImageFont.truetype(path, size)
+            except OSError:
+                continue
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
+
+
+def _gradient():
+    img = Image.new("RGB", (W, H), BG_TOP)
+    px = img.load()
+    for y in range(H):
+        f = y / (H - 1)
+        row = tuple(int(BG_TOP[i] + (BG_BOTTOM[i] - BG_TOP[i]) * f) for i in range(3))
+        for x in range(W):
+            px[x, y] = row
+    glow = Image.new("RGB", (W, H), (0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse((W - 620, -260, W + 260, 520), fill=(18, 60, 48))
+    gd.ellipse((-320, H - 380, 380, H + 340), fill=(40, 20, 60))
+    img = Image.blend(img, glow, 0.45)
+    return img
+
+
+def _fetch_image(url, timeout=15):
+    if not url:
+        return None
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "saucex-calls/1.0"})
+        with urllib.request.urlopen(req, timeout=timeout) as res:
+            data = res.read()
+        tmp = Image.open(__import__("io").BytesIO(data)).convert("RGBA")
+        return tmp
+    except Exception:
+        return None
+
+
+def _round_image(img, size):
+    img = img.resize((size, size), Image.LANCZOS)
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, size - 1, size - 1), fill=255)
+    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    out.paste(img, (0, 0), mask)
+    return out
+
+
+def _text(draw, xy, text, f, fill=WHITE, anchor=None):
+    draw.text(xy, str(text), font=f, fill=fill, anchor=anchor)
+
+
+def _mult_color(mult):
+    if mult >= 5:
+        return GOLD
+    if mult >= 2:
+        return ACCENT
+    if mult >= 1:
+        return WHITE
+    return RED
+
+
+def _fmt_usd(v):
+    if not v:
+        return "s/d"
+    v = float(v)
+    if v >= 1_000_000:
+        return "$%.2fM" % (v / 1_000_000)
+    if v >= 1_000:
+        return "$%.1fK" % (v / 1_000)
+    return "$%.0f" % v
+
+
+def _age(seconds):
+    seconds = max(0, int(seconds))
+    if seconds >= 86400:
+        return "%dd %dh" % (seconds // 86400, seconds % 86400 // 3600)
+    if seconds >= 3600:
+        return "%dh %dm" % (seconds // 3600, seconds % 3600 // 60)
+    return "%dm" % (seconds // 60)
+
+
+def pnl_card(call, group_name, out_path, image_url=None):
+    """Tarjeta de una call. `call` es un dict con sym, name, mint, mcap0,
+    peak_mc, last_mc, peak, t, username."""
+    img = _gradient()
+    d = ImageDraw.Draw(img)
+    mult = float(call.get("peak") or 1.0)
+    color = _mult_color(mult)
+    sym = str(call.get("sym") or call.get("mint", "")[:6])
+    name = str(call.get("name") or "")
+
+    # Marco
+    d.rounded_rectangle((36, 36, W - 36, H - 36), radius=28, outline=(45, 52, 70), width=2)
+    d.rectangle((36, 36, W - 36, 42), fill=color)
+
+    # Logo
+    logo = _round_image(_fetch_image(image_url), 150) if image_url else None
+    if logo:
+        img.paste(logo, (72, 76), logo)
+    else:
+        d.ellipse((72, 76, 222, 226), fill=(45, 52, 70))
+        _text(d, (147, 151), sym[:3].upper(), font("bold", 54), color, anchor="mm")
+
+    f_sym = font("bold", 62)
+    f_name = font("regular", 30)
+    _text(d, (256, 92), sym, f_sym)
+    if name:
+        _text(d, (258, 168), name[:34], f_name, MUTED)
+
+    # Multiplicador
+    f_mult = font("bold", 190)
+    _text(d, (W - 80, 250), "x%.2f" % mult, f_mult, color, anchor="rm")
+    _text(d, (W - 84, 340), "desde la call", font("regular", 30), MUTED, anchor="rm")
+
+    # Datos
+    mcap0 = float(call.get("mcap0") or 0)
+    peak_mc = float(call.get("peak_mc") or (mcap0 * mult if mcap0 else 0))
+    last_mc = float(call.get("last_mc") or 0)
+    rows = [
+        ("Call MC", _fmt_usd(mcap0)),
+        ("ATH MC", _fmt_usd(peak_mc)),
+        ("Ahora", _fmt_usd(last_mc)),
+    ]
+    x = 80
+    for label, value in rows:
+        d.rounded_rectangle((x, 380, x + 300, 490), radius=18, fill=(28, 33, 48))
+        _text(d, (x + 24, 400), label.upper(), font("regular", 22), MUTED)
+        _text(d, (x + 24, 432), value, font("bold", 40))
+        x += 330
+
+    # Pie
+    d.line((72, 540, W - 72, 540), fill=(45, 52, 70), width=2)
+    who = "@" + str(call.get("username") or "anon")
+    _text(d, (72, 566), "Call de %s" % who, font("bold", 30), WHITE)
+    _text(d, (72, 610), "%s · hace %s" % (group_name, _age(__import__("time").time() - (call.get("t") or 0))),
+          font("regular", 24), MUTED)
+    _text(d, (W - 72, 588), "Saucex Calls", font("bold", 30), color, anchor="rm")
+    _text(d, (W - 72, 622), "DexScreener · no es asesoramiento financiero",
+          font("regular", 20), MUTED, anchor="rm")
+
+    img.convert("RGB").save(out_path, "PNG")
+    return out_path
+
+
+def group_card(stats, period, group_name, out_path):
+    """Resumen del grupo: calls, callers, mediana, mejor, hit rate y top 3."""
+    img = _gradient()
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((36, 36, W - 36, H - 36), radius=28, outline=(45, 52, 70), width=2)
+    d.rectangle((36, 36, W - 36, 42), fill=ACCENT)
+
+    _text(d, (72, 76), group_name, font("bold", 46))
+    _text(d, (74, 136), "Resumen · %s" % period, font("regular", 28), MUTED)
+
+    metrics = [
+        ("CALLS", str(stats.get("calls", 0))),
+        ("CALLERS", str(stats.get("callers", 0))),
+        ("MEDIANA", "x%.2f" % (stats.get("median") or 1.0)),
+        ("MEJOR", "x%.2f" % (stats.get("best") or 1.0)),
+        ("HIT 2X", "%.0f%%" % (100 * (stats.get("hit") or 0))),
+        ("PUNTOS", "%.1f" % (stats.get("points") or 0)),
+    ]
+    x, y = 72, 200
+    for i, (label, value) in enumerate(metrics):
+        if i == 3:
+            x, y = 72, 340
+        d.rounded_rectangle((x, y, x + 330, y + 110), radius=18, fill=(28, 33, 48))
+        _text(d, (x + 22, y + 18), label, font("regular", 20), MUTED)
+        _text(d, (x + 22, y + 48), value, font("bold", 42), WHITE)
+        x += 360
+
+    top = stats.get("top_callers") or []
+    _text(d, (72, 480), "TOP CALLERS", font("regular", 20), MUTED)
+    line = "  ·  ".join("%s  %.0f pts" % (c["label"], c["points"]) for c in top[:3]) or "sin calls"
+    _text(d, (72, 510), line, font("bold", 30), ACCENT)
+
+    _text(d, (W - 72, 610), "Saucex Calls · datos de DexScreener", font("regular", 22), MUTED, anchor="rm")
+    img.convert("RGB").save(out_path, "PNG")
+    return out_path

@@ -66,10 +66,16 @@ def best_pair(mint):
 
 
 def rug_data(mint):
-    try:
-        return common.fetch_json(RUG_REPORT % mint)
-    except (urllib.error.URLError, TimeoutError, ValueError):
-        return {}
+    last = None
+    for attempt in range(2):
+        try:
+            return common.fetch_json(RUG_REPORT % mint)
+        except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+            last = exc
+            if attempt == 0:
+                common.sleep(1.5)
+    print("aviso: RugCheck fallo para %s: %s" % (mint[:10], last), file=sys.stderr)
+    return {}
 
 
 def top10_pct(rug):

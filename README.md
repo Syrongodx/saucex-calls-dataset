@@ -15,6 +15,11 @@ Mismo espíritu que otros datasets abiertos de calls, pero con nuestros propios 
 - `tools/stats.py`: estadísticas sin red.
 - `tools/calls_log.py`: registra quién llama qué en el grupo (para el ranking).
 - `tools/leaderboard.py`: ranking de callers por mediana y pico.
+- `tools/tg_bot.py`: bot del grupo (calls, ranking con puntos, PNL, alertas).
+- `tools/dashboard.py`: panel web local con la tabla de calls y filtros.
+- `tools/points.py`: puntuación por call con baselines por market cap.
+- `tools/cards.py`: tarjetas PNG de PNL y del grupo.
+- `tools/test_bot.py`: pruebas en seco (sin red ni Telegram).
 - `watchlist.jsonl`: tokens vistos en el feed, pendientes de tener par o edad suficiente.
 
 ## Esquema
@@ -102,11 +107,28 @@ python tools/tg_bot.py --once     # una pasada (prueba)
 
 Comandos en el grupo:
 
-- `/ranking [7d|30d|all]`: ranking de callers por mediana y mejor múltiplo.
-- `/me`: tus últimas calls.
-- `/help`: ayuda.
+- `/lb [1d|7d|30d|all] [top]`: ranking de callers con puntos (sistema de Phanes: cada call se mide contra la media de su tramo de market cap, `tools/points.py`).
+- `/lb me` o `/lb @usuario`: estadísticas de un caller.
+- `/calls [periodo] [Nx]`: últimas calls o screener en vivo (`/calls 1d 5x`).
+- `/fc <ca>`: quién llamó primero un token.
+- `/check <ca>`: todas las calls de un proyecto, en orden.
+- `/kol [@usuario]`: ficha del caller, top 3, últimas 5 y logros.
+- `/pnl <ca>`: tarjeta PNG con el múltiplo, MC de entrada, ATH y ahora.
+- `/gpnl [periodo]`: tarjeta resumen del grupo.
+- `/elb [periodo]`: exporta el ranking a Excel (necesita `openpyxl`).
+- `/th <ca>`, `/dev <ca>`, `/soc <ca>`, `/price <ca>`: holders, creador, redes y ficha.
+- `/me`: tus calls. `/help`: ayuda.
 
-Guarda todo en `calls.db` (SQLite, local). Los picos se miden cada 10 minutos con DexScreener durante 7 días desde cada call.
+Guarda todo en `calls.db` (SQLite, local). Los picos se miden cada 10 minutos con DexScreener durante 30 días desde cada call. Además de los hitos x2/x3/x5/x10 (y x20/x50/x100 en texto), avisa de migraciones a DEX y de caídas del 60-70 % desde el ATH (una vez por call).
+
+### Panel web (DApp)
+
+`tools/dashboard.py` sirve un panel local con ranking, tabla de calls, filtros y métricas en `http://127.0.0.1:8787` (se actualiza solo cada 30 s). Lee `calls.db` en solo lectura.
+
+```bash
+python tools/dashboard.py
+python tools/dashboard.py --host 0.0.0.0   # accesible desde tu red local
+```
 
 Para que arranque solo al iniciar sesión hay un acceso directo en la carpeta de inicio de Windows (`start_bot.bat`). Si quieres quitarlo, borra `SaucexCallsBot.lnk` de `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup`.
 

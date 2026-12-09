@@ -3,6 +3,7 @@ __pycache__/
 .env
 .venv/
 bot.log
+dashboard.log
 calls.db
 calls.db-wal
 calls.db-shm
