@@ -105,7 +105,7 @@ python tools/leaderboard.py
 
 Para que el bot vea los mensajes de los miembros, en BotFather hay que desactivar el modo privacidad (`/setprivacy` → Disable) y el bot debe ser administrador del grupo. Sin eso solo ve comandos y respuestas dirigidas a él.
 
-Solo se detectan mints pegados como contrato (base58 de 32 a 44 caracteres que acaben en `pump` o ya existan en `calls.jsonl`); un ticker suelto (`$PEPE`) no se puede asociar a un token con seguridad.
+Cualquier mint real de Solana se acepta: si no acaba en `pump` ni está ya en `calls.jsonl`, se comprueba en la cadena (RPC de Solana, con DexScreener como respaldo). Un ticker suelto (`$PEPE`) no se puede asociar a un token con seguridad, así que no se registra. Con `--reply` el bot contesta en el grupo si apuntó la call o si el texto no parece un token.
 
 ## Ejecutarlo sin tu PC encendido
 
