@@ -5,6 +5,7 @@ Se generan en local con Pillow y se envian a Telegram como foto. No dependen
 de ningun servicio de imagenes.
 """
 
+import math
 import os
 import urllib.request
 
@@ -24,6 +25,20 @@ RED = (255, 86, 103)
 GOLD = (255, 200, 87)
 MUTED = (150, 158, 175)
 WHITE = (245, 247, 250)
+BRAND = "SAUCEX CALLS"
+
+
+def brand_mark(d, x, y, size, color=ACCENT, wordmark=True, word_size=None):
+    """Marca de la casa: monograma SX en caja redondeada y, si cabe, el nombre."""
+    d.rounded_rectangle((x, y, x + size, y + size), radius=max(4, size // 4),
+                        outline=color, width=max(2, size // 18))
+    f = font("bold", int(size * 0.52))
+    d.text((x + size / 2, y + size / 2 - size * 0.02), "SX", font=f, fill=color, anchor="mm")
+    if wordmark:
+        fw = font("bold", word_size or int(size * 0.55))
+        d.text((x + size + int(size * 0.35), y + size / 2), BRAND, font=fw, fill=WHITE,
+               anchor="lm")
+    return x + size
 
 
 def font(kind, size):
@@ -167,11 +182,62 @@ def pnl_card(call, group_name, out_path, image_url=None):
     _text(d, (72, 566), "Call de %s" % who, font("bold", 30), WHITE)
     _text(d, (72, 610), "%s · hace %s" % (group_name, _age(__import__("time").time() - (call.get("t") or 0))),
           font("regular", 24), MUTED)
-    _text(d, (W - 72, 588), "Saucex Calls", font("bold", 30), color, anchor="rm")
     _text(d, (W - 72, 622), "DexScreener · no es asesoramiento financiero",
           font("regular", 20), MUTED, anchor="rm")
+    fw = font("bold", 30)
+    tw = d.textlength(BRAND, font=fw)
+    brand_mark(d, W - 72 - tw - 46, 571, 34, color, wordmark=True, word_size=30)
 
     img.convert("RGB").save(out_path, "PNG")
+    return out_path
+
+
+def _size_gradient(size):
+    w, h = size
+    col = Image.new("RGB", (1, h))
+    px = col.load()
+    for y in range(h):
+        f = y / max(1, h - 1)
+        px[0, y] = tuple(int(BG_TOP[i] + (BG_BOTTOM[i] - BG_TOP[i]) * f) for i in range(3))
+    return col.resize((w, h))
+
+
+def milestone_gif(mult, sym, out_path, size=(720, 405), frames=16):
+    """GIF con el múltiplo exacto: el número entra, late y se queda con la marca."""
+    mult = float(mult or 1)
+    color = _mult_color(mult)
+    w, h = size
+    base = _size_gradient(size)
+    label = str(sym or "")[:14].upper()
+    imgs, durations = [], []
+    cx, cy = w // 2, int(h * 0.52)
+    for i in range(frames):
+        t = i / (frames - 1)
+        ease = 1 - (1 - t) ** 3
+        pulse = math.sin(t * math.pi)
+        scale = 0.55 + 0.45 * ease + 0.05 * pulse
+
+        glow = Image.new("RGBA", size, (0, 0, 0, 0))
+        gd = ImageDraw.Draw(glow)
+        rad = int((80 + 160 * ease) * (1 + 0.06 * pulse))
+        for k in range(4):
+            rr = int(rad * (1 - k * 0.18))
+            gd.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), fill=color + (10,))
+        frame = Image.alpha_composite(base.convert("RGBA"), glow).convert("RGB")
+
+        d = ImageDraw.Draw(frame)
+        brand_mark(d, 26, 22, 34, color, wordmark=True, word_size=20)
+        if label:
+            d.text((w - 26, 40), label, font=font("bold", 22), fill=WHITE, anchor="rm")
+        f = font("bold", max(10, int(150 * scale)))
+        d.text((cx, cy), "x%.2f" % mult, font=f, fill=color, anchor="mm",
+               stroke_width=max(1, int(4 * scale)), stroke_fill=(8, 10, 16))
+        d.text((cx, h - 50), "desde la call", font=font("regular", 20), fill=MUTED,
+               anchor="mm")
+        imgs.append(frame)
+        durations.append(120 if i == frames - 1 else 55)
+    imgs[0].save(out_path, "GIF", save_all=True, append_images=imgs[1:],
+                 duration=durations, loop=0, optimize=True)
     return out_path
 
 

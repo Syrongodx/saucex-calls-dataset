@@ -113,13 +113,13 @@ Comandos en el grupo:
 - `/fc <ca>`: quién llamó primero un token.
 - `/check <ca>`: todas las calls de un proyecto, en orden.
 - `/kol [@usuario]`: ficha del caller, top 3, últimas 5 y logros.
-- `/pnl <ca>`: tarjeta PNG con el múltiplo, MC de entrada, ATH y ahora.
+- `/pnl <ca>`: tarjeta PNG brandeada (marca Saucex Calls) con el múltiplo, MC de entrada, ATH y ahora.
 - `/gpnl [periodo]`: tarjeta resumen del grupo.
 - `/elb [periodo]`: exporta el ranking a Excel (necesita `openpyxl`).
 - `/th <ca>`, `/dev <ca>`, `/soc <ca>`, `/price <ca>`: holders, creador, redes y ficha.
 - `/me`: tus calls. `/help`: ayuda.
 
-Guarda todo en `calls.db` (SQLite, local). Los picos se miden cada 10 minutos con DexScreener durante 30 días desde cada call. Además de los hitos x2/x3/x5/x10 (y x20/x50/x100 en texto), avisa de migraciones a DEX y de caídas del 60-70 % desde el ATH (una vez por call).
+Guarda todo en `calls.db` (SQLite, local). Los picos se miden cada minuto con DexScreener (precio más alto de todos los pares) durante 30 días desde cada call. Cada aviso de hito manda un GIF generado con el múltiplo exacto y la marca Saucex Calls; si entre dos medidas cruza varios hitos, se manda solo el más alto. Además avisa de migraciones a DEX y de caídas del 60-70 % desde el ATH (una vez por call). Un hito solo se marca como enviado si Telegram lo acepta, y si dos usuarios llaman el mismo token se avisa una sola vez.
 
 ### Panel web (DApp)
 

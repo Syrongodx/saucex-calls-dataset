@@ -38,6 +38,7 @@ import sqlite3
 import sys
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
@@ -52,7 +53,7 @@ import points  # noqa: E402
 API = "https://api.telegram.org/bot%s/%s"
 DB = os.path.join(common.ROOT, "calls.db")
 TMP = os.path.join(common.ROOT, "tmp")
-TRACK_SECONDS = 600
+TRACK_SECONDS = 60
 TRACK_DAYS = 30
 X_MILESTONES = (2, 3, 5, 10, 20, 50, 100)
 DD_BAND = (60, 70)
@@ -148,8 +149,12 @@ def api(method, token, params=None, timeout=70):
     if params:
         data = urllib.parse.urlencode(params).encode()
     req = urllib.request.Request(url, data=data)
-    with urllib.request.urlopen(req, timeout=timeout) as res:
-        return json.loads(res.read().decode("utf-8", "replace"))
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as res:
+            return json.loads(res.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")[:300]
+        raise RuntimeError("%s %s: %s" % (method, exc.code, detail)) from None
 
 
 def _multipart(fields, files):
@@ -201,8 +206,10 @@ def send_html(token, chat_id, text, reply_to=None, buttons=None):
         params["reply_markup"] = json.dumps({"inline_keyboard": buttons})
     try:
         api("sendMessage", token, params)
+        return True
     except Exception as exc:
         print("no se pudo enviar a %s: %s" % (chat_id, exc))
+        return False
 
 
 def send_photo(token, chat_id, photo, caption, reply_to=None, buttons=None):
@@ -256,10 +263,16 @@ def market(mint):
     pairs.sort(key=lambda p: (p.get("liquidity") or {}).get("usd") or 0, reverse=True)
     best = pairs[0]
     info = best.get("info") or {}
+    prices = [float(p.get("priceUsd") or 0) for p in pairs]
+    mcaps = [float(p.get("marketCap") or p.get("fdv") or 0) for p in pairs]
     return {
         "pair": best,
         "price": float(best.get("priceUsd") or 0) or None,
         "mcap": float(best.get("marketCap") or best.get("fdv") or 0) or None,
+        # El pico se mide con el precio mas alto de todos los pares: al migrar
+        # de pump.fun a otra DEX cambia el par "mejor" y si no, se queda corto.
+        "price_high": max(prices) or None,
+        "mcap_high": max(mcaps) or None,
         "liq": float((best.get("liquidity") or {}).get("usd") or 0),
         "sym": (best.get("baseToken") or {}).get("symbol"),
         "name": (best.get("baseToken") or {}).get("name"),
@@ -292,21 +305,36 @@ def send_milestone(token, chat_id, row, m):
     path = os.path.join(common.ROOT, "gifs", "x%s.gif" % m)
     mult = float(row["peak"] or m)
     p = points.points(row["mcap0"], mult)
-    text = "🔥 <b>%s</b> ya va por <b>x%s</b>\nCall de @%s · %s puntos" % (
-        esc(row["sym"] or row["mint"][:6]), m, esc(row["username"] or "anon"),
+    text = "🔥 <b>%s</b> ya va por <b>x%.2f</b>\nCall de @%s · %s puntos" % (
+        esc(row["sym"] or row["mint"][:6]), mult, esc(row["username"] or "anon"),
         ("+%.2f" % p) if p >= 0 else ("%.2f" % p))
     if row["mcap0"]:
         text += "\nMC al llamar %s · ahora %s" % (
             common.fmt_usd(row["mcap0"]), common.fmt_usd(row["peak_mc"] or row["mcap0"] * mult))
     text += "\nCA: <code>%s</code>" % row["mint"]
+    gif = None
     try:
-        if m in (2, 3, 5, 10) and os.path.exists(path):
+        gif = cards.milestone_gif(mult, row["sym"] or row["mint"][:6],
+                                  tmp_path("x_%s.gif" % row["mint"][:8]))
+    except Exception as exc:
+        print("gif exacto fallo: %s" % exc)
+    try:
+        if gif and os.path.exists(gif):
+            send_animation(token, chat_id, gif, text)
+            ok = True
+        elif m in (2, 3, 5, 10) and os.path.exists(path):
             send_animation(token, chat_id, path, text)
+            ok = True
         else:
-            send_html(token, chat_id, text)
-        print("hito x%s enviado: %s" % (m, row["mint"][:8]))
+            ok = send_html(token, chat_id, text)
+        if ok:
+            print("hito x%s enviado: %s" % (m, row["mint"][:8]))
+        else:
+            print("hito x%s fallo, se reintenta: %s" % (m, row["mint"][:8]))
+        return ok
     except Exception as exc:
         print("hito x%s fallo: %s" % (m, exc))
+        return False
 
 
 def send_migration(token, chat_id, row):
@@ -315,9 +343,10 @@ def send_migration(token, chat_id, row):
                 esc(row["sym"] or row["mint"][:6]), esc(row["username"] or "anon"),
                 common.fmt_usd(row.get("last_mc")), row["mint"]))
     try:
-        send_html(token, chat_id, text)
+        return send_html(token, chat_id, text)
     except Exception as exc:
         print("migracion fallo: %s" % exc)
+        return False
 
 
 def send_drawdown(token, chat_id, row, dd):
@@ -328,9 +357,10 @@ def send_drawdown(token, chat_id, row, dd):
                 common.fmt_usd(row["peak_mc"]), common.fmt_usd(row["last_mc"]),
                 esc(row["username"] or "anon"), row["mint"]))
     try:
-        send_html(token, chat_id, text)
+        return send_html(token, chat_id, text)
     except Exception as exc:
         print("drawdown fallo: %s" % exc)
+        return False
 
 
 def track(conn, limit=25, token=None, chat_id=None):
@@ -341,6 +371,7 @@ def track(conn, limit=25, token=None, chat_id=None):
         "ORDER BY last_t IS NOT NULL, last_t LIMIT ?", (cut, limit)).fetchall()
     n = 0
     alerting = bool(token and chat_id)
+    handled = {}  # mint -> hitos ya gestionados en esta pasada (varias calls del mismo token)
     for r in rows:
         data = market(r["mint"])
         price, mcap = data.get("price"), data.get("mcap")
@@ -350,12 +381,21 @@ def track(conn, limit=25, token=None, chat_id=None):
         mcap0 = r["mcap0"]
         if not mcap0 and mcap:
             mcap0 = mcap / max(1.0, float(r["peak"] or 1.0))
-        mult = (mcap / mcap0) if (mcap and mcap0) else ((price / p0) if (price and p0) else 1.0)
-        peak = max(float(r["peak"] or 1.0), mult)
-        peak_mc = max(float(r["peak_mc"] or 0), mcap or 0) or None
+        # El múltiplo se mide con el precio más alto de todos los pares y también
+        # con el precio de entrada: tras migrar cambia el par principal.
+        mults = []
+        if data.get("mcap_high") and mcap0:
+            mults.append(data["mcap_high"] / mcap0)
+        if data.get("price_high") and p0:
+            mults.append(data["price_high"] / p0)
+        mult = max(mults) if mults else 1.0
+        old_peak = float(r["peak"] or 1.0)
+        peak = max(old_peak, mult)
+        peak_mc = max(float(r["peak_mc"] or 0),
+                      (mcap0 * peak) if mcap0 else (mcap or 0)) or None
         last_mc = mcap or (mcap0 * mult if mcap0 else None)
         ath_t = r["ath_t"]
-        if peak > float(r["peak"] or 1.0):
+        if peak > old_peak:
             ath_t = int(time.time())
 
         legacy = r["mcap0"] is None
@@ -374,12 +414,38 @@ def track(conn, limit=25, token=None, chat_id=None):
             dd = 100 * (1 - last_mc / peak_mc)
             if DD_BAND[0] <= dd < DD_BAND[1] and "60-70" not in dd_sent:
                 dd_fresh = dd
+
+        row = dict(r)
+        row.update({"peak": peak, "peak_mc": peak_mc, "mcap0": mcap0,
+                    "last_mc": last_mc, "sym": data.get("sym") or r["sym"]})
+
+        # Un aviso solo se marca como enviado si Telegram lo acepta: si falla,
+        # se reintenta en la siguiente pasada. Y si dos usuarios llaman el mismo
+        # token, el hito se avisa una sola vez.
+        sent_ok = set()
+        if alerting:
+            seen = handled.setdefault(r["mint"], set())
+            # Si entre dos medidas cruzó varios hitos, se manda solo el más alto
+            # con el x exacto: no una ráfaga de GIFs.
+            todo = [m for m in fresh if m not in seen]
+            top = max(todo) if todo else None
+            lower = [m for m in fresh if m != top]
+            sent_ok.update(lower)
+            seen.update(lower)
+            if top is not None and send_milestone(token, chat_id, row, top):
+                sent_ok.add(top)
+                seen.add(top)
+            elif top is None:
+                sent_ok.update(fresh)
+            if migrate and send_migration(token, chat_id, row):
+                mig_sent = 1
+            if dd_fresh is not None and send_drawdown(token, chat_id, row, dd_fresh):
                 dd_sent.append("60-70")
 
         # Sin canal de avisos no se marca nada como enviado: otro proceso
         # (o el bot de Telegram) podrá avisarlo más tarde.
-        new_ms = json.dumps(sorted(set(sent) | set(reached))) if alerting else r["ms"]
-        new_mig = (1 if (mig_sent or migrate) else 0) if alerting else r["mig_sent"]
+        new_ms = json.dumps(sorted(set(sent) | sent_ok)) if alerting else r["ms"]
+        new_mig = mig_sent if alerting else r["mig_sent"]
         new_dd = json.dumps(dd_sent) if alerting else r["dd_sent"]
 
         conn.execute(
@@ -388,17 +454,6 @@ def track(conn, limit=25, token=None, chat_id=None):
             (p0, mcap0, peak, peak_mc, price, last_mc, int(time.time()), ath_t,
              new_ms, new_mig, new_dd, r["id"]))
         conn.commit()
-
-        row = dict(r)
-        row.update({"peak": peak, "peak_mc": peak_mc, "mcap0": mcap0,
-                    "last_mc": last_mc, "sym": data.get("sym") or r["sym"]})
-        if token and chat_id:
-            for m in fresh:
-                send_milestone(token, chat_id, row, m)
-            if migrate:
-                send_migration(token, chat_id, row)
-            if dd_fresh is not None:
-                send_drawdown(token, chat_id, row, dd_fresh)
         n += 1
         time.sleep(0.3)
     conn.commit()
