@@ -7,6 +7,7 @@ de ningun servicio de imagenes.
 
 import math
 import os
+import time
 import urllib.request
 
 from PIL import Image, ImageDraw, ImageFont
@@ -26,6 +27,9 @@ GOLD = (255, 200, 87)
 MUTED = (150, 158, 175)
 WHITE = (245, 247, 250)
 BRAND = "SAUCEX CALLS"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ASSETS = os.path.join(ROOT, "assets")
+GOTHIC = os.path.join(ASSETS, "fonts", "UnifrakturMaguntia-Book.ttf")
 
 
 def brand_mark(d, x, y, size, color=ACCENT, wordmark=True, word_size=None):
@@ -238,6 +242,177 @@ def milestone_gif(mult, sym, out_path, size=(720, 405), frames=16):
         durations.append(120 if i == frames - 1 else 55)
     imgs[0].save(out_path, "GIF", save_all=True, append_images=imgs[1:],
                  duration=durations, loop=0, optimize=True)
+    return out_path
+
+
+# ---------------------------------------------------------------- share card
+
+def _cover(img, size):
+    tw, th = size
+    w, h = img.size
+    s = max(tw / w, th / h)
+    img = img.resize((int(w * s + 0.5), int(h * s + 0.5)), Image.LANCZOS)
+    x = (img.width - tw) // 2
+    y = (img.height - th) // 2
+    return img.crop((x, y, x + tw, y + th))
+
+
+def _spaced(text, gap=" "):
+    return gap.join(str(text))
+
+
+def _custom_font(path, size):
+    try:
+        return ImageFont.truetype(path, size)
+    except OSError:
+        return font("bold", size)
+
+
+def _metal_text(base, xy, text, f, anchor="mm", stroke_width=4,
+                stops=((0.0, (252, 252, 255)), (0.42, (198, 204, 216)),
+                       (0.54, (108, 114, 128)), (0.72, (206, 211, 222)),
+                       (1.0, (92, 97, 110)))):
+    """Texto con relleno de degradado metálico, contorno oscuro y sombra."""
+    d = ImageDraw.Draw(base)
+    bbox = d.textbbox(xy, text, font=f, anchor=anchor, stroke_width=stroke_width)
+    x0, y0, x1, y1 = (int(v) for v in bbox)
+    x0, y0, x1, y1 = x0 - 2, y0 - 2, x1 + 2, y1 + 2
+    w, h = max(1, x1 - x0), max(1, y1 - y0)
+    grad = Image.new("RGB", (w, h))
+    gp = grad.load()
+    for yy in range(h):
+        t = yy / max(1, h - 1)
+        a = stops[0]
+        b = stops[-1]
+        for k in range(1, len(stops)):
+            if t <= stops[k][0] or k == len(stops) - 1:
+                b = stops[k]
+                break
+            a = stops[k]
+        u = min(1.0, max(0.0, (t - a[0]) / max(1e-6, b[0] - a[0])))
+        col = tuple(int(a[1][i] + (b[1][i] - a[1][i]) * u) for i in range(3))
+        for xx in range(w):
+            gp[xx, yy] = col
+    shadow = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).text((xy[0] + 3, xy[1] + 5), text, font=f, anchor=anchor,
+                                stroke_width=stroke_width, stroke_fill=(0, 0, 0, 170))
+    if base.mode == "RGBA":
+        base.alpha_composite(shadow)
+    else:
+        base.paste(shadow, (0, 0), shadow)
+    stroke = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(stroke).text((-x0, -y0), text, font=f, fill=255, anchor=anchor,
+                               stroke_width=stroke_width)
+    mask = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mask).text((-x0, -y0), text, font=f, fill=255, anchor=anchor)
+    base.paste((14, 14, 18), (x0, y0), stroke)
+    base.paste(grad, (x0, y0), mask)
+
+
+def share_card(call, out_path, image_url=None, bg_path=None, layout=None):
+    """Card de PNL sobre un marco de la marca (1920x1080).
+
+    layout "center" deja los datos en el centro (fondo simetrico) y "right" a la
+    derecha, para fondos con un personaje a la izquierda.
+    """
+    bg_path = bg_path or os.path.join(ASSETS, "pnl_bg_skull.jpg")
+    if layout is None:
+        layout = "right" if "skull" in os.path.basename(bg_path) else "center"
+    try:
+        bg = Image.open(bg_path)
+    except OSError:
+        return pnl_card(call, "Saucex Calls", out_path, image_url)
+    W2, H2 = 1920, 1080
+    img = _cover(bg.convert("RGB"), (W2, H2)).convert("RGBA")
+
+    mult = float(call.get("peak") or 1.0)
+    sym = str(call.get("sym") or call.get("mint", "")[:6])
+    cx = W2 // 2 if layout == "center" else 1330
+
+    glow = Image.new("RGBA", (W2, H2), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    for k in range(5):
+        rr = 420 - k * 70
+        gd.ellipse((cx - rr, 520 - rr * 0.55, cx + rr, 520 + rr * 0.55),
+                   fill=(52, 235, 156, 6))
+    img = Image.alpha_composite(img, glow)
+    d = ImageDraw.Draw(img)
+
+    logo = _round_image(_fetch_image(image_url), 112) if image_url else None
+    if layout == "center":
+        if logo:
+            img.alpha_composite(logo, (150, 118))
+        else:
+            d.ellipse((150, 118, 262, 230), fill=(30, 32, 40, 200),
+                      outline=(150, 155, 170, 120), width=2)
+            d.text((206, 174), sym[:3].upper(), font=font("bold", 40),
+                   fill=(220, 224, 232), anchor="mm")
+        _metal_text(img, (286, 146), sym, font("bold", 54), anchor="lm", stroke_width=3)
+        d.text((288, 200), _spaced("CALL DE @%s" % str(call.get("username") or "anon").upper()),
+               font=font("regular", 21), fill=(160, 165, 178, 255), anchor="lm")
+        _metal_text(img, (1772, 140), "Saucex Calls", _custom_font(GOTHIC, 62),
+                    anchor="rm", stroke_width=3)
+        d.text((1772, 204), _spaced("PNL SHARE"), font=font("regular", 21),
+               fill=(160, 165, 178, 255), anchor="rm")
+    else:
+        _metal_text(img, (1772, 128), "Saucex Calls", _custom_font(GOTHIC, 62),
+                    anchor="rm", stroke_width=3)
+        d.text((1772, 192), _spaced("PNL SHARE"), font=font("regular", 21),
+               fill=(160, 165, 178, 255), anchor="rm")
+        if logo:
+            img.alpha_composite(logo, (1600, 226))
+            d.text((1660, 350), sym.upper()[:14], font=font("bold", 34),
+                   fill=(225, 228, 236, 255), anchor="mm")
+        else:
+            d.text((1772, 260), sym.upper()[:14], font=font("bold", 44),
+                   fill=(225, 228, 236, 255), anchor="rm")
+            d.ellipse((1580, 230, 1650, 300), fill=(30, 32, 40, 200),
+                      outline=(150, 155, 170, 120), width=2)
+            d.text((1615, 265), sym[:2].upper(), font=font("bold", 26),
+                   fill=(220, 224, 232), anchor="mm")
+        d.text((1772, 372 if logo else 312),
+               _spaced("CALL DE @%s" % str(call.get("username") or "anon").upper()),
+               font=font("regular", 21), fill=(160, 165, 178, 255), anchor="rm")
+
+    _metal_text(img, (cx, 500), "x%.2f" % mult, font("bold", 250 if layout == "right" else 270),
+                anchor="mm", stroke_width=6)
+    d.text((cx, 655), _spaced("MULTIPLO DESDE LA CALL"), font=font("regular", 25),
+           fill=(160, 165, 178, 255), anchor="mm")
+
+    mcap0 = float(call.get("mcap0") or 0)
+    peak_mc = float(call.get("peak_mc") or (mcap0 * mult if mcap0 else 0))
+    last_mc = float(call.get("last_mc") or 0)
+    tiles = [("CALL MC", _fmt_usd(mcap0)), ("ATH MC", _fmt_usd(peak_mc)),
+             ("AHORA", _fmt_usd(last_mc))]
+    if layout == "right":
+        x0, tw2, th2 = 1030, 700, 84
+        y = 700
+        for label, value in tiles:
+            d.rounded_rectangle((x0, y, x0 + tw2, y + th2), radius=16,
+                                fill=(8, 9, 13, 120), outline=(170, 175, 190, 70), width=2)
+            d.text((x0 + 26, y + th2 // 2), _spaced(label), font=font("regular", 20),
+                   fill=(150, 155, 168, 255), anchor="lm")
+            _metal_text(img, (x0 + tw2 - 26, y + th2 // 2), value, font("bold", 42),
+                        anchor="rm", stroke_width=2)
+            y += th2 + 14
+    else:
+        tw2, gap = 400, 40
+        x = (W2 - (tw2 * 3 + gap * 2)) // 2
+        for label, value in tiles:
+            d.rounded_rectangle((x, 706, x + tw2, 856), radius=18, fill=(8, 9, 13, 130),
+                                outline=(170, 175, 190, 80), width=2)
+            d.text((x + tw2 // 2, 744), _spaced(label), font=font("regular", 22),
+                   fill=(150, 155, 168, 255), anchor="mm")
+            _metal_text(img, (x + tw2 // 2, 800), value, font("bold", 48),
+                        anchor="mm", stroke_width=2)
+            x += tw2 + gap
+
+    age = _age(time.time() - (call.get("t") or time.time()))
+    d.text((cx - (0 if layout == "right" else 0), 1002),
+           "HACE %s · NO ES ASESORAMIENTO FINANCIERO" % age.upper(),
+           font=font("regular", 19), fill=(130, 135, 148, 255), anchor="mm")
+
+    img.convert("RGB").save(out_path, "PNG")
     return out_path
 
 

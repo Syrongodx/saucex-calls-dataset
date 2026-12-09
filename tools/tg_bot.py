@@ -948,7 +948,7 @@ def pnl_command(conn, token, chat_id, mint, reply_to):
                  "name": r["name"] or data.get("name")})
     path = tmp_path("pnl_%s_%s.png" % (mint[:8], int(time.time())))
     try:
-        cards.pnl_card(call, group_name(conn, token, chat_id), path, data.get("image"))
+        cards.share_card(call, path, data.get("image"))
         send_photo_file(token, chat_id, path, "💸 <b>%s</b> · call de %s" % (
             esc(call["sym"] or mint[:6]), esc(label(r))), reply_to)
     except Exception as exc:
