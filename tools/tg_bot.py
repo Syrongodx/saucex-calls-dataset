@@ -30,6 +30,7 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common  # noqa: E402
 import calls_log  # noqa: E402
+import caller  # noqa: E402
 
 API = "https://api.telegram.org/bot%s/%s"
 DB = os.path.join(common.ROOT, "calls.db")
@@ -203,6 +204,81 @@ def user_text(conn, user_id, username=None):
     return "\n".join(lines)
 
 
+def _price(v):
+    if not v:
+        return "s/d"
+    if v >= 0.01:
+        return "$%.4f" % v
+    if v >= 0.0001:
+        return "$%.6f" % v
+    return "$%.8f" % v
+
+
+def _age(ms):
+    if not ms:
+        return None
+    secs = max(0, int(time.time() - ms / 1000))
+    if secs >= 86400:
+        return "%dd %dh" % (secs // 86400, secs % 86400 // 3600)
+    if secs >= 3600:
+        return "%dh %dm" % (secs // 3600, secs % 3600 // 60)
+    return "%dm" % (secs // 60)
+
+
+def token_card(mint):
+    """Ficha del token: precio, liquidez, holders, seguridad y enlaces."""
+    try:
+        pair = caller.best_pair(mint) or {}
+    except Exception:
+        pair = {}
+    try:
+        rug = caller.rug_data(mint)
+    except Exception:
+        rug = {}
+    base = pair.get("baseToken") or {}
+    meta = rug.get("tokenMeta") or {}
+    sym = base.get("symbol") or meta.get("symbol") or mint[:6]
+    name = base.get("name") or meta.get("name")
+    lines = ["📣 %s%s" % (sym, " (%s)" % name if name else "")]
+    price = float(pair.get("priceUsd") or 0) or None
+    mc = pair.get("marketCap") or pair.get("fdv")
+    if price or mc:
+        lines.append("Precio: %s · MC: %s" % (_price(price), common.fmt_usd(mc)))
+    liq = (pair.get("liquidity") or {}).get("usd")
+    vol = (pair.get("volume") or {}).get("h24")
+    if liq or vol:
+        lines.append("Liquidez: %s · Vol 24h: %s" % (common.fmt_usd(liq), common.fmt_usd(vol)))
+    chg = (pair.get("priceChange") or {}).get("h24")
+    age = _age(pair.get("pairCreatedAt"))
+    if chg is not None or age:
+        bits = []
+        if chg is not None:
+            bits.append("24h: %+.1f%%" % float(chg))
+        if age:
+            bits.append("par: %s" % age)
+        lines.append(" · ".join(bits))
+    top10 = caller.top10_pct(rug) if rug else None
+    if top10 is not None:
+        lines.append("Top10: %.1f%% · Holders: %s · Mint/Freeze: %s/%s" % (
+            top10, rug.get("totalHolders") or "s/d",
+            "sí" if rug.get("mintAuthority") else "no",
+            "sí" if rug.get("freezeAuthority") else "no"))
+    risks = [r.get("name") for r in (rug.get("risks") or []) if r.get("name")]
+    if rug:
+        lines.append("Riesgos: %s" % (", ".join(risks[:3]) if risks else "ninguno detectado"))
+    links = []
+    links.append("DexScreener: %s" % (pair.get("url") or "https://dexscreener.com/solana/%s" % mint))
+    links.append("Axiom: https://axiom.trade/token/%s?chain=sol" % mint)
+    if rug:
+        links.append("RugCheck: https://rugcheck.xyz/tokens/%s" % mint)
+    for soc in ((pair.get("info") or {}).get("socials") or [])[:2]:
+        links.append("%s: %s" % ((soc.get("type") or "web").lower(), soc.get("url")))
+    lines.append("")
+    lines.extend(links)
+    lines.append("CA: %s" % mint)
+    return "\n".join(lines)
+
+
 HELP = ("🤖 Bot del grupo\n"
         "/ranking [7d|30d|all] · ranking de callers\n"
         "/me · tus calls\n"
@@ -246,18 +322,24 @@ def handle(conn, token, upd, chat_id, bot_id):
         return
     known = calls_log.known_mints()
     accepted = calls_log.extract_mints(text, known, calls_log.check_mint)
+    user = frm.get("username") or "anon"
     if not accepted:
+        cands = calls_log.MINT_RE.findall(text or "")
+        if cands:
+            send(token, chat["id"], "❌ No parece un token de Solana: %s" % cands[0][:8],
+                 msg.get("message_id"))
         return
-    labels = []
     for mint in accepted:
         ok, sym = record(conn, chat["id"], msg.get("message_id"), frm.get("id"),
                          frm.get("username") or frm.get("first_name"), mint,
                          msg.get("date") or int(time.time()))
-        if ok:
-            labels.append(sym or (mint[:6] + "…"))
-    if labels:
-        send(token, chat["id"], "✅ Apuntada de @%s: %s" % (
-            frm.get("username") or "anon", ", ".join(labels)), msg.get("message_id"))
+        try:
+            card = token_card(mint)
+        except Exception as exc:
+            print("ficha fallo %s: %s" % (mint[:8], exc))
+            card = "📣 %s" % (sym or mint[:6])
+        status = "✅ Apuntada de @%s" % user if ok else "ℹ️ Ya estaba apuntada"
+        send(token, chat["id"], card + "\n\n" + status, msg.get("message_id"))
 
 
 def tracker_loop(db_path):
