@@ -58,6 +58,7 @@ jobs:
         run: python tools/tracker.py --write --send
 
       - name: Registrar calls de miembros (ranking)
+        if: ${{ false }}  # lo hace tools/tg_bot.py en el PC mientras esta encendido
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

@@ -91,7 +91,28 @@ Un token recién creado todavía no tiene par de mercado, así que la call no se
 
 Mientras sigue en la bonding curve (liquidez casi cero) no se descarta: se reintenta cada `--retry-minutes` (20 por defecto) hasta que migra, y caduca a las `--max-hours` (8 por defecto). Solo se da por descartado cuando ya migró y no pasa los filtros.
 
-## Ranking de callers
+## Bot del grupo (tiempo real)
+
+`tools/tg_bot.py` es el bot que vive en el grupo: recibe los mensajes al instante (long polling), apunta cualquier mint real que peguen los miembros, contesta si lo apuntó, mide los picos en segundo plano y responde a los comandos.
+
+```bash
+python tools/tg_bot.py            # bucle principal
+python tools/tg_bot.py --once     # una pasada (prueba)
+```
+
+Comandos en el grupo:
+
+- `/ranking [7d|30d|all]`: ranking de callers por mediana y mejor múltiplo.
+- `/me`: tus últimas calls.
+- `/help`: ayuda.
+
+Guarda todo en `calls.db` (SQLite, local). Los picos se miden cada 10 minutos con DexScreener durante 7 días desde cada call.
+
+Para que arranque solo al iniciar sesión hay un acceso directo en la carpeta de inicio de Windows (`start_bot.bat`). Si quieres quitarlo, borra `SaucexCallsBot.lnk` de `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup`.
+
+Mientras el bot corre en el PC, el registrador del workflow queda desactivado (los dos no pueden leer los mensajes del grupo a la vez). Si el PC está apagado, no se registran calls nuevas, pero el workflow sigue publicando las calls del listener.
+
+## Ranking de callers (sin bot)
 
 `tools/calls_log.py` lee los mensajes del grupo con `getUpdates` y apunta en `calls_log.jsonl` quién pegó cada mint (usuario, hora, mensaje). `tools/leaderboard.py` cruza ese registro con los picos de `calls.jsonl` y ordena a los callers por mediana y mejor múltiplo.
 

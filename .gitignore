@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 .env
 .venv/
+bot.log
+calls.db
+calls.db-wal
+calls.db-shm
