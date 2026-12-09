@@ -4,6 +4,8 @@ __pycache__/
 .venv/
 bot.log
 dashboard.log
+discord.log
+tmp/
 calls.db
 calls.db-wal
 calls.db-shm

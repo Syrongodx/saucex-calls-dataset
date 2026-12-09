@@ -51,6 +51,7 @@ import points  # noqa: E402
 
 API = "https://api.telegram.org/bot%s/%s"
 DB = os.path.join(common.ROOT, "calls.db")
+TMP = os.path.join(common.ROOT, "tmp")
 TRACK_SECONDS = 600
 TRACK_DAYS = 30
 X_MILESTONES = (2, 3, 5, 10, 20, 50, 100)
@@ -60,6 +61,11 @@ DD_MIN_ATH = 100_000
 
 def esc(text):
     return html.escape(str(text or ""))
+
+
+def tmp_path(name):
+    os.makedirs(TMP, exist_ok=True)
+    return os.path.join(TMP, name)
 
 
 SCHEMA = """
@@ -334,6 +340,7 @@ def track(conn, limit=25, token=None, chat_id=None):
         "SELECT * FROM calls WHERE t >= ? AND (peak < 10000) "
         "ORDER BY last_t IS NOT NULL, last_t LIMIT ?", (cut, limit)).fetchall()
     n = 0
+    alerting = bool(token and chat_id)
     for r in rows:
         data = market(r["mint"])
         price, mcap = data.get("price"), data.get("mcap")
@@ -369,12 +376,17 @@ def track(conn, limit=25, token=None, chat_id=None):
                 dd_fresh = dd
                 dd_sent.append("60-70")
 
+        # Sin canal de avisos no se marca nada como enviado: otro proceso
+        # (o el bot de Telegram) podrá avisarlo más tarde.
+        new_ms = json.dumps(sorted(set(sent) | set(reached))) if alerting else r["ms"]
+        new_mig = (1 if (mig_sent or migrate) else 0) if alerting else r["mig_sent"]
+        new_dd = json.dumps(dd_sent) if alerting else r["dd_sent"]
+
         conn.execute(
             "UPDATE calls SET p0=?, mcap0=?, peak=?, peak_mc=?, last=?, last_mc=?, last_t=?, "
             "ath_t=?, ms=?, mig_sent=?, dd_sent=? WHERE id=?",
             (p0, mcap0, peak, peak_mc, price, last_mc, int(time.time()), ath_t,
-             json.dumps(sorted(set(sent) | set(reached))), 1 if (mig_sent or migrate) else 0,
-             json.dumps(dd_sent), r["id"]))
+             new_ms, new_mig, new_dd, r["id"]))
         conn.commit()
 
         row = dict(r)
@@ -879,7 +891,7 @@ def pnl_command(conn, token, chat_id, mint, reply_to):
     call.update({"mcap0": r["mcap0"] or (data.get("mcap") or 0),
                  "peak_mc": r["peak_mc"] or 0, "last_mc": r["last_mc"] or data.get("mcap"),
                  "name": r["name"] or data.get("name")})
-    path = os.path.join(common.ROOT, "browser-screenshots", "pnl_%s_%s.png" % (mint[:8], int(time.time())))
+    path = tmp_path("pnl_%s_%s.png" % (mint[:8], int(time.time())))
     try:
         cards.pnl_card(call, group_name(conn, token, chat_id), path, data.get("image"))
         send_photo_file(token, chat_id, path, "💸 <b>%s</b> · call de %s" % (
@@ -901,7 +913,7 @@ def gpnl_command(conn, token, chat_id, args, reply_to):
         send_html(token, chat_id, "Sin calls en ese periodo.", reply_to)
         return
     g = group_stats(rows)
-    path = os.path.join(common.ROOT, "browser-screenshots", "gpnl_%s.png" % int(time.time()))
+    path = tmp_path("gpnl_%s.png" % int(time.time()))
     try:
         cards.group_card(g, period_label, group_name(conn, token, chat_id), path)
         send_photo_file(token, chat_id, path, "📊 Resumen del grupo · %s" % esc(period_label), reply_to)
@@ -914,7 +926,7 @@ def gpnl_command(conn, token, chat_id, args, reply_to):
 
 def elb_command(conn, token, chat_id, args, reply_to):
     days, period_label = parse_period(args)
-    path = os.path.join(common.ROOT, "browser-screenshots", "ranking_%s.xlsx" % int(time.time()))
+    path = tmp_path("ranking_%s.xlsx" % int(time.time()))
     try:
         export_leaderboard(conn, days, period_label, path)
         _send_file("sendDocument", token, chat_id, "document", path,
