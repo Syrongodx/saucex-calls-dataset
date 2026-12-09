@@ -143,6 +143,77 @@ def meta_set(conn, key, value):
     conn.commit()
 
 
+def style_get(conn, chat_id):
+    """Estilo de tarjetas guardado para este grupo (dict vacio = el de por defecto)."""
+    try:
+        return json.loads(meta_get(conn, "card_style:%s" % chat_id, "{}") or "{}")
+    except ValueError:
+        return {}
+
+
+def style_set(conn, chat_id, style):
+    meta_set(conn, "card_style:%s" % chat_id, json.dumps(style))
+
+
+def style_buttons():
+    return [
+        [{"text": "Neón", "callback_data": "style:neon"},
+         {"text": "Oro", "callback_data": "style:gold"},
+         {"text": "Hielo", "callback_data": "style:ice"}],
+        [{"text": "Mono", "callback_data": "style:mono"},
+         {"text": "Sangre", "callback_data": "style:blood"},
+         {"text": "Reset", "callback_data": "style:reset"}],
+    ]
+
+
+def style_text(conn, chat_id):
+    st = cards.resolve_style(style_get(conn, chat_id))
+    return ("<b>Estilo de las tarjetas</b>\n"
+            "Acento: <code>%s</code> · Números: <code>%s</code>\n"
+            "Textos: <code>%s</code> · Fondo: %s\n\n"
+            "<b>Presets:</b> /style neon · gold · ice · mono · blood\n"
+            "<b>Colores:</b> /style accent #ff5500\n"
+            "         /style number gold\n"
+            "         /style text #ffffff\n"
+            "<b>Fondo:</b> /style bg skull|chrome\n"
+            "<b>Reset:</b> /style reset" % (
+                st["accent"], st["number"], st["text"], st["bg"]))
+
+
+def style_command(conn, token, chat_id, args, reply_to=None):
+    st = style_get(conn, chat_id)
+    if not args:
+        send_html(token, chat_id, style_text(conn, chat_id), reply_to, style_buttons())
+        return
+    sub = args[0].lower()
+    msg = None
+    if sub == "reset":
+        st = {}
+        msg = "Estilo restaurado al de por defecto."
+    elif sub in cards.PRESETS:
+        st = dict(st)
+        st["preset"] = sub
+        msg = "Preset aplicado: <b>%s</b>" % sub
+    elif sub in ("accent", "number", "text") and len(args) > 1:
+        col = cards.parse_color(args[1])
+        if not col:
+            send_html(token, chat_id, "Color no válido. Usa <code>#ff5500</code> o un nombre "
+                      "(gold, red, ice...).", reply_to)
+            return
+        st = dict(st)
+        st[sub] = "#%02x%02x%02x" % col
+        msg = "Color <b>%s</b> cambiado a <code>%s</code>" % (sub, st[sub])
+    elif sub == "bg" and len(args) > 1 and args[1].lower() in ("skull", "chrome"):
+        st = dict(st)
+        st["bg"] = args[1].lower()
+        msg = "Fondo cambiado a <b>%s</b>" % st["bg"]
+    else:
+        send_html(token, chat_id, "Uso:\n" + style_text(conn, chat_id), reply_to)
+        return
+    style_set(conn, chat_id, st)
+    send_html(token, chat_id, msg + "\n\n" + style_text(conn, chat_id), reply_to, style_buttons())
+
+
 def api(method, token, params=None, timeout=70):
     url = API % (token, method)
     data = None
@@ -907,7 +978,8 @@ HELP = ("🤖 <b>Saucex Calls Bot</b>\n\n"
         "/th &lt;ca&gt; · top holders\n"
         "/dev &lt;ca&gt; · creador del token\n"
         "/soc &lt;ca&gt; · redes sociales\n"
-        "/price &lt;ca&gt; · ficha del token\n\n"
+        "/price &lt;ca&gt; · ficha del token\n"
+        "/style · colores y fondo de las tarjetas\n\n"
         "Pega un contrato de token y lo apunto solo. "
         "Los avisos x2/x3/x5/x10, migración y drawdown salen solos.")
 
@@ -948,7 +1020,7 @@ def pnl_command(conn, token, chat_id, mint, reply_to):
                  "name": r["name"] or data.get("name")})
     path = tmp_path("pnl_%s_%s.png" % (mint[:8], int(time.time())))
     try:
-        cards.share_card(call, path, data.get("image"))
+        cards.share_card(call, path, data.get("image"), style=style_get(conn, chat_id))
         send_photo_file(token, chat_id, path, "💸 <b>%s</b> · call de %s" % (
             esc(call["sym"] or mint[:6]), esc(label(r))), reply_to)
     except Exception as exc:
@@ -970,7 +1042,8 @@ def gpnl_command(conn, token, chat_id, args, reply_to):
     g = group_stats(rows)
     path = tmp_path("gpnl_%s.png" % int(time.time()))
     try:
-        cards.group_card(g, period_label, group_name(conn, token, chat_id), path)
+        cards.group_card(g, period_label, group_name(conn, token, chat_id), path,
+                         style=style_get(conn, chat_id))
         send_photo_file(token, chat_id, path, "📊 Resumen del grupo · %s" % esc(period_label), reply_to)
     finally:
         try:
@@ -1082,6 +1155,8 @@ def handle(conn, token, upd, chat_id, bot_id):
                 card_message(token, cid, mint, "📈 Datos de DexScreener", mid)
             else:
                 send(token, cid, "Uso: /price <contrato>.", mid)
+        elif name == "/style":
+            style_command(conn, token, cid, args, mid)
         elif name == "/alerts":
             send_html(token, cid,
                       "🔔 Avisos activos: x%s, migración a DEX y caída %s%% desde el ATH." % (
@@ -1157,6 +1232,19 @@ def handle_callback(conn, token, upd, bot_id):
                 "disable_web_page_preview": "true"})
         except Exception as exc:
             print("editar ranking fallo: %s" % exc)
+    elif data.startswith("style:"):
+        name = data.split(":", 1)[1]
+        style_set(conn, cid, {} if name == "reset" else {"preset": name})
+        api("answerCallbackQuery", token, {"callback_query_id": cq.get("id"),
+                                           "text": "Estilo: %s" % name})
+        try:
+            api("editMessageText", token, {
+                "chat_id": cid, "message_id": mid, "parse_mode": "HTML",
+                "text": style_text(conn, cid),
+                "reply_markup": json.dumps({"inline_keyboard": style_buttons()}),
+                "disable_web_page_preview": "true"})
+        except Exception as exc:
+            print("editar estilo fallo: %s" % exc)
 
 
 def tracker_loop(db_path, token, chat_id):

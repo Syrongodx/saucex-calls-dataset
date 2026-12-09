@@ -17,6 +17,7 @@ price, alerts, help. También apunta cualquier contrato que peguen en un canal.
 import argparse
 import asyncio
 import html as html_lib
+import json
 import os
 import re
 import sys
@@ -53,6 +54,32 @@ def split_text(text, limit=1990):
 async def db_call(fn, *args):
     async with DB_LOCK:
         return await asyncio.to_thread(fn, *args)
+
+
+# ---------------------------------------------------------------- estilo
+
+def _style_key(ctx):
+    return "dc:%s" % (ctx.guild.id if ctx.guild else ctx.channel.id)
+
+
+def _style_load(key):
+    try:
+        return json.loads(core.meta_get(conn, "card_style:%s" % key, "{}") or "{}")
+    except ValueError:
+        return {}
+
+
+def _style_save(key, style):
+    core.meta_set(conn, "card_style:%s" % key, json.dumps(style))
+
+
+def _style_menu_text(st):
+    return ("Estilo de las tarjetas\n"
+            "Acento: %s | Numeros: %s | Textos: %s | Fondo: %s\n\n"
+            "Presets: /style neon | gold | ice | mono | blood\n"
+            "Colores: /style accent #ff5500 · /style number gold · /style text #ffffff\n"
+            "Fondo: /style bg skull|chrome\n"
+            "Reset: /style reset" % (st["accent"], st["number"], st["text"], st["bg"]))
 
 
 # ---------------------------------------------------------------- embeds
@@ -284,8 +311,8 @@ async def pnl(ctx, ca: str = ""):
                  "last_mc": row["last_mc"] or data.get("mcap"),
                  "name": row["name"] or data.get("name")})
     path = core.tmp_path("dc_pnl_%s_%s.png" % (mint[:8], int(time.time())))
-    await asyncio.to_thread(cards.pnl_card, call, ctx.guild.name if ctx.guild else "Saucex Calls",
-                            path, data.get("image"))
+    style = await db_call(_style_load, _style_key(ctx))
+    await asyncio.to_thread(cards.share_card, call, path, data.get("image"), style=style)
     try:
         await ctx.send(file=discord.File(path, filename="pnl.png"))
     finally:
@@ -303,8 +330,9 @@ async def gpnl(ctx, periodo: str = "7d"):
         return await ctx.send("Sin calls en ese periodo.")
     g = core.group_stats(rows)
     path = core.tmp_path("dc_gpnl_%s.png" % int(time.time()))
+    style = await db_call(_style_load, _style_key(ctx))
     await asyncio.to_thread(cards.group_card, g, label,
-                            ctx.guild.name if ctx.guild else "Saucex Calls", path)
+                            ctx.guild.name if ctx.guild else "Saucex Calls", path, style)
     try:
         await ctx.send(file=discord.File(path, filename="grupo.png"))
     finally:
@@ -354,6 +382,36 @@ async def price(ctx, ca: str = ""):
     data = await asyncio.to_thread(core.market, mint)
     rug = await asyncio.to_thread(caller.rug_data, mint)
     await ctx.send(embed=token_embed(mint, data, rug), view=token_view(mint, data))
+
+
+@bot.hybrid_command(name="style", description="Colores y fondo de las tarjetas")
+async def style(ctx, opcion: str = "", valor: str = ""):
+    key = _style_key(ctx)
+    st = await db_call(_style_load, key)
+    if not opcion:
+        return await ctx.send(_style_menu_text(cards.resolve_style(st)))
+    sub = opcion.lower()
+    if sub == "reset":
+        st, msg = {}, "Estilo restaurado al de por defecto."
+    elif sub in cards.PRESETS:
+        st = dict(st)
+        st["preset"] = sub
+        msg = "Preset aplicado: %s" % sub
+    elif sub in ("accent", "number", "text") and valor:
+        col = cards.parse_color(valor)
+        if not col:
+            return await ctx.send("Color no valido. Usa #ff5500 o un nombre (gold, red, ice...).")
+        st = dict(st)
+        st[sub] = "#%02x%02x%02x" % col
+        msg = "Color %s cambiado a %s" % (sub, st[sub])
+    elif sub == "bg" and valor.lower() in ("skull", "chrome"):
+        st = dict(st)
+        st["bg"] = valor.lower()
+        msg = "Fondo cambiado a %s" % st["bg"]
+    else:
+        return await ctx.send(_style_menu_text(cards.resolve_style(st)))
+    await db_call(_style_save, key, st)
+    await ctx.send(msg + "\n\n" + _style_menu_text(cards.resolve_style(st)))
 
 
 @bot.hybrid_command(name="alerts", description="Avisos activos")

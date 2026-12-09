@@ -117,6 +117,7 @@ Comandos en el grupo:
 - `/gpnl [periodo]`: tarjeta resumen del grupo.
 - `/elb [periodo]`: exporta el ranking a Excel (necesita `openpyxl`).
 - `/th <ca>`, `/dev <ca>`, `/soc <ca>`, `/price <ca>`: holders, creador, redes y ficha.
+- `/style`: menú de estilo de las tarjetas (colores de acento, números y textos, fondo). Presets `neon`, `gold`, `ice`, `mono`, `blood`; también `/style accent #ff5500`, `/style number gold`, `/style text #ffffff`, `/style bg skull|chrome` y `/style reset`. Se guarda por grupo y en Discord por servidor.
 - `/me`: tus calls. `/help`: ayuda.
 
 Guarda todo en `calls.db` (SQLite, local). Los picos se miden cada minuto con DexScreener (precio más alto de todos los pares) durante 30 días desde cada call. Cada aviso de hito manda un GIF generado con el múltiplo exacto y la marca Saucex Calls; si entre dos medidas cruza varios hitos, se manda solo el más alto. Además avisa de migraciones a DEX y de caídas del 60-70 % desde el ATH (una vez por call). Un hito solo se marca como enviado si Telegram lo acepta, y si dos usuarios llaman el mismo token se avisa una sola vez.

@@ -27,6 +27,68 @@ GOLD = (255, 200, 87)
 MUTED = (150, 158, 175)
 WHITE = (245, 247, 250)
 BRAND = "SAUCEX CALLS"
+
+# Estilos de las tarjetas. Se guardan por grupo/servidor y se aplican al dibujar.
+STYLE_DEFAULT = {"accent": "#34eb9c", "number": "#cfd4de", "text": "#a0a5b2", "bg": "skull"}
+PRESETS = {
+    "neon": {"accent": "#34eb9c", "number": "#cfd4de", "text": "#a0a5b2", "bg": "skull"},
+    "gold": {"accent": "#ffc857", "number": "#ffd88a", "text": "#c9b48a", "bg": "skull"},
+    "ice": {"accent": "#57c8ff", "number": "#d6ecff", "text": "#9fb4c9", "bg": "chrome"},
+    "mono": {"accent": "#f5f7fa", "number": "#f5f7fa", "text": "#b9bdc7", "bg": "chrome"},
+    "blood": {"accent": "#ff5667", "number": "#ffd0d5", "text": "#c99aa0", "bg": "skull"},
+}
+NAMED_COLORS = {
+    "green": "#34eb9c", "verde": "#34eb9c", "gold": "#ffc857", "oro": "#ffc857",
+    "red": "#ff5667", "rojo": "#ff5667", "ice": "#57c8ff", "azul": "#57c8ff",
+    "white": "#f5f7fa", "blanco": "#f5f7fa", "purple": "#b46bff", "morado": "#b46bff",
+    "orange": "#ff8a3d", "naranja": "#ff8a3d", "pink": "#ff6fd8", "rosa": "#ff6fd8",
+}
+
+
+def parse_color(value):
+    """Acepta '#rrggbb', 'rrggbb', un nombre ('gold') o una tupla RGB."""
+    if not value:
+        return None
+    if isinstance(value, (tuple, list)) and len(value) >= 3:
+        return tuple(max(0, min(255, int(v))) for v in value[:3])
+    v = str(value).strip().lower()
+    v = NAMED_COLORS.get(v, v).lstrip("#")
+    if len(v) == 3:
+        v = "".join(c * 2 for c in v)
+    if len(v) != 6:
+        return None
+    try:
+        return tuple(int(v[i:i + 2], 16) for i in (0, 2, 4))
+    except ValueError:
+        return None
+
+
+def resolve_style(style):
+    """Aplica el preset (si lo hay) y luego los colores sueltos sobre el estilo base."""
+    style = style or {}
+    out = dict(STYLE_DEFAULT)
+    preset = style.get("preset")
+    if preset in PRESETS:
+        out.update(PRESETS[preset])
+    for key in ("accent", "number", "text", "bg"):
+        if style.get(key):
+            out[key] = style[key]
+    if out.get("bg") not in ("skull", "chrome"):
+        out["bg"] = "skull"
+    return out
+
+
+def _shade(color, factor):
+    """factor > 1 aclara hacia blanco; factor < 1 oscurece."""
+    if factor >= 1:
+        return tuple(min(255, int(c + (255 - c) * (factor - 1))) for c in color)
+    return tuple(max(0, int(c * factor)) for c in color)
+
+
+def _tint_stops(color):
+    return ((0.0, _shade(color, 1.55)), (0.45, _shade(color, 1.18)),
+            (0.55, _shade(color, 0.7)), (0.75, _shade(color, 1.12)),
+            (1.0, _shade(color, 0.85)))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(ROOT, "assets")
 GOTHIC = os.path.join(ASSETS, "fonts", "UnifrakturMaguntia-Book.ttf")
@@ -270,11 +332,17 @@ def _custom_font(path, size):
         return font("bold", size)
 
 
-def _metal_text(base, xy, text, f, anchor="mm", stroke_width=4,
+def _metal_text(base, xy, text, f, anchor="mm", stroke_width=4, color=None,
                 stops=((0.0, (252, 252, 255)), (0.42, (198, 204, 216)),
                        (0.54, (108, 114, 128)), (0.72, (206, 211, 222)),
                        (1.0, (92, 97, 110)))):
-    """Texto con relleno de degradado metálico, contorno oscuro y sombra."""
+    """Texto con relleno de degradado metálico, contorno oscuro y sombra.
+
+    Con `color` se usa un degradado de ese color en vez del cromo.
+    """
+    tint = parse_color(color) if color else None
+    if tint:
+        stops = _tint_stops(tint)
     d = ImageDraw.Draw(base)
     bbox = d.textbbox(xy, text, font=f, anchor=anchor, stroke_width=stroke_width)
     x0, y0, x1, y1 = (int(v) for v in bbox)
@@ -311,15 +379,25 @@ def _metal_text(base, xy, text, f, anchor="mm", stroke_width=4,
     base.paste(grad, (x0, y0), mask)
 
 
-def share_card(call, out_path, image_url=None, bg_path=None, layout=None):
+def share_card(call, out_path, image_url=None, bg_path=None, layout=None, style=None):
     """Card de PNL sobre un marco de la marca (1920x1080).
 
     layout "center" deja los datos en el centro (fondo simetrico) y "right" a la
-    derecha, para fondos con un personaje a la izquierda.
+    derecha, para fondos con un personaje a la izquierda. `style` elige colores y
+    fondo (ver PRESETS y resolve_style).
     """
-    bg_path = bg_path or os.path.join(ASSETS, "pnl_bg_skull.jpg")
+    st = resolve_style(style)
+    bg_path = bg_path or os.path.join(
+        ASSETS, "pnl_bg.jpg" if st.get("bg") == "chrome" else "pnl_bg_skull.jpg")
     if layout is None:
         layout = "right" if "skull" in os.path.basename(bg_path) else "center"
+    accent = parse_color(st.get("accent")) or ACCENT
+    number = st.get("number")
+    textc = parse_color(st.get("text")) or (160, 165, 178)
+    label_c = textc + (255,)
+    dim_c = _shade(textc, 0.92) + (255,)
+    foot_c = _shade(textc, 0.8) + (255,)
+    sym_c = parse_color(number) or (225, 228, 236)
     try:
         bg = Image.open(bg_path)
     except OSError:
@@ -336,7 +414,7 @@ def share_card(call, out_path, image_url=None, bg_path=None, layout=None):
     for k in range(5):
         rr = 420 - k * 70
         gd.ellipse((cx - rr, 520 - rr * 0.55, cx + rr, 520 + rr * 0.55),
-                   fill=(52, 235, 156, 6))
+                   fill=accent + (6,))
     img = Image.alpha_composite(img, glow)
     d = ImageDraw.Draw(img)
 
@@ -348,38 +426,38 @@ def share_card(call, out_path, image_url=None, bg_path=None, layout=None):
             d.ellipse((150, 118, 262, 230), fill=(30, 32, 40, 200),
                       outline=(150, 155, 170, 120), width=2)
             d.text((206, 174), sym[:3].upper(), font=font("bold", 40),
-                   fill=(220, 224, 232), anchor="mm")
+                   fill=sym_c, anchor="mm")
         _metal_text(img, (286, 146), sym, font("bold", 54), anchor="lm", stroke_width=3)
         d.text((288, 200), _spaced("CALL DE @%s" % str(call.get("username") or "anon").upper()),
-               font=font("regular", 21), fill=(160, 165, 178, 255), anchor="lm")
+               font=font("regular", 21), fill=label_c, anchor="lm")
         _metal_text(img, (1772, 140), "Saucex Calls", _custom_font(GOTHIC, 62),
                     anchor="rm", stroke_width=3)
         d.text((1772, 204), _spaced("PNL SHARE"), font=font("regular", 21),
-               fill=(160, 165, 178, 255), anchor="rm")
+               fill=label_c, anchor="rm")
     else:
         _metal_text(img, (1772, 128), "Saucex Calls", _custom_font(GOTHIC, 62),
                     anchor="rm", stroke_width=3)
         d.text((1772, 192), _spaced("PNL SHARE"), font=font("regular", 21),
-               fill=(160, 165, 178, 255), anchor="rm")
+               fill=label_c, anchor="rm")
         if logo:
             img.alpha_composite(logo, (1600, 226))
             d.text((1660, 350), sym.upper()[:14], font=font("bold", 34),
-                   fill=(225, 228, 236, 255), anchor="mm")
+                   fill=sym_c, anchor="mm")
         else:
             d.text((1772, 260), sym.upper()[:14], font=font("bold", 44),
-                   fill=(225, 228, 236, 255), anchor="rm")
+                   fill=sym_c, anchor="rm")
             d.ellipse((1580, 230, 1650, 300), fill=(30, 32, 40, 200),
                       outline=(150, 155, 170, 120), width=2)
             d.text((1615, 265), sym[:2].upper(), font=font("bold", 26),
-                   fill=(220, 224, 232), anchor="mm")
+                   fill=sym_c, anchor="mm")
         d.text((1772, 372 if logo else 312),
                _spaced("CALL DE @%s" % str(call.get("username") or "anon").upper()),
-               font=font("regular", 21), fill=(160, 165, 178, 255), anchor="rm")
+               font=font("regular", 21), fill=label_c, anchor="rm")
 
     _metal_text(img, (cx, 500), "x%.2f" % mult, font("bold", 250 if layout == "right" else 270),
-                anchor="mm", stroke_width=6)
+                anchor="mm", stroke_width=6, color=number)
     d.text((cx, 655), _spaced("MULTIPLO DESDE LA CALL"), font=font("regular", 25),
-           fill=(160, 165, 178, 255), anchor="mm")
+           fill=label_c, anchor="mm")
 
     mcap0 = float(call.get("mcap0") or 0)
     peak_mc = float(call.get("peak_mc") or (mcap0 * mult if mcap0 else 0))
@@ -393,9 +471,9 @@ def share_card(call, out_path, image_url=None, bg_path=None, layout=None):
             d.rounded_rectangle((x0, y, x0 + tw2, y + th2), radius=16,
                                 fill=(8, 9, 13, 120), outline=(170, 175, 190, 70), width=2)
             d.text((x0 + 26, y + th2 // 2), _spaced(label), font=font("regular", 20),
-                   fill=(150, 155, 168, 255), anchor="lm")
+                   fill=dim_c, anchor="lm")
             _metal_text(img, (x0 + tw2 - 26, y + th2 // 2), value, font("bold", 42),
-                        anchor="rm", stroke_width=2)
+                        anchor="rm", stroke_width=2, color=number)
             y += th2 + 14
     else:
         tw2, gap = 400, 40
@@ -404,29 +482,33 @@ def share_card(call, out_path, image_url=None, bg_path=None, layout=None):
             d.rounded_rectangle((x, 706, x + tw2, 856), radius=18, fill=(8, 9, 13, 130),
                                 outline=(170, 175, 190, 80), width=2)
             d.text((x + tw2 // 2, 744), _spaced(label), font=font("regular", 22),
-                   fill=(150, 155, 168, 255), anchor="mm")
+                   fill=dim_c, anchor="mm")
             _metal_text(img, (x + tw2 // 2, 800), value, font("bold", 48),
-                        anchor="mm", stroke_width=2)
+                        anchor="mm", stroke_width=2, color=number)
             x += tw2 + gap
 
     age = _age(time.time() - (call.get("t") or time.time()))
     d.text((cx - (0 if layout == "right" else 0), 1002),
            "HACE %s · NO ES ASESORAMIENTO FINANCIERO" % age.upper(),
-           font=font("regular", 19), fill=(130, 135, 148, 255), anchor="mm")
+           font=font("regular", 19), fill=foot_c, anchor="mm")
 
     img.convert("RGB").save(out_path, "PNG")
     return out_path
 
 
-def group_card(stats, period, group_name, out_path):
+def group_card(stats, period, group_name, out_path, style=None):
     """Resumen del grupo: calls, callers, mediana, mejor, hit rate y top 3."""
+    st = resolve_style(style)
+    accent = parse_color(st.get("accent")) or ACCENT
+    number = parse_color(st.get("number")) or WHITE
+    textc = parse_color(st.get("text")) or MUTED
     img = _gradient()
     d = ImageDraw.Draw(img)
     d.rounded_rectangle((36, 36, W - 36, H - 36), radius=28, outline=(45, 52, 70), width=2)
-    d.rectangle((36, 36, W - 36, 42), fill=ACCENT)
+    d.rectangle((36, 36, W - 36, 42), fill=accent)
 
     _text(d, (72, 76), group_name, font("bold", 46))
-    _text(d, (74, 136), "Resumen · %s" % period, font("regular", 28), MUTED)
+    _text(d, (74, 136), "Resumen · %s" % period, font("regular", 28), textc)
 
     metrics = [
         ("CALLS", str(stats.get("calls", 0))),
@@ -441,15 +523,15 @@ def group_card(stats, period, group_name, out_path):
         if i == 3:
             x, y = 72, 340
         d.rounded_rectangle((x, y, x + 330, y + 110), radius=18, fill=(28, 33, 48))
-        _text(d, (x + 22, y + 18), label, font("regular", 20), MUTED)
-        _text(d, (x + 22, y + 48), value, font("bold", 42), WHITE)
+        _text(d, (x + 22, y + 18), label, font("regular", 20), textc)
+        _text(d, (x + 22, y + 48), value, font("bold", 42), number)
         x += 360
 
     top = stats.get("top_callers") or []
-    _text(d, (72, 480), "TOP CALLERS", font("regular", 20), MUTED)
+    _text(d, (72, 480), "TOP CALLERS", font("regular", 20), textc)
     line = "  ·  ".join("%s  %.0f pts" % (c["label"], c["points"]) for c in top[:3]) or "sin calls"
-    _text(d, (72, 510), line, font("bold", 30), ACCENT)
+    _text(d, (72, 510), line, font("bold", 30), accent)
 
-    _text(d, (W - 72, 610), "Saucex Calls · datos de DexScreener", font("regular", 22), MUTED, anchor="rm")
+    _text(d, (W - 72, 610), "Saucex Calls · datos de DexScreener", font("regular", 22), textc, anchor="rm")
     img.convert("RGB").save(out_path, "PNG")
     return out_path
