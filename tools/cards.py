@@ -89,6 +89,8 @@ def _fetch_image(url, timeout=15):
 
 
 def _round_image(img, size):
+    if img is None:
+        return None
     img = img.resize((size, size), Image.LANCZOS)
     mask = Image.new("L", (size, size), 0)
     ImageDraw.Draw(mask).ellipse((0, 0, size - 1, size - 1), fill=255)
