@@ -57,10 +57,15 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python tools/tracker.py --write --send
 
+      - name: Registrar calls de miembros (ranking)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python tools/calls_log.py --read
+
       - name: Guardar datos en el repo
         run: |
           git config user.name "saucex-bot"
           git config user.email "saucex-bot@users.noreply.github.com"
-          git add calls.jsonl attest.json watchlist.jsonl
+          git add -A calls.jsonl attest.json watchlist.jsonl calls_log.jsonl calls_log.offset
           git diff --cached --quiet || git commit -m "datos: $(date -u +%FT%TZ)"
           git push

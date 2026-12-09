@@ -13,6 +13,8 @@ Mismo espíritu que otros datasets abiertos de calls, pero con nuestros propios 
 - `tools/pumpfun_listener.py`: escucha tokens nuevos de pump.fun en vivo y los evalúa con los mismos filtros.
 - `tools/tracker.py`: actualiza precio actual y pico (el pico nunca baja).
 - `tools/stats.py`: estadísticas sin red.
+- `tools/calls_log.py`: registra quién llama qué en el grupo (para el ranking).
+- `tools/leaderboard.py`: ranking de callers por mediana y pico.
 - `watchlist.jsonl`: tokens vistos en el feed, pendientes de tener par o edad suficiente.
 
 ## Esquema
@@ -88,6 +90,22 @@ python tools/pumpfun_listener.py --seconds 300 --write --send
 Un token recién creado todavía no tiene par de mercado, así que la call no se publica hasta que aparece en DexScreener (normalmente al migrar).
 
 Mientras sigue en la bonding curve (liquidez casi cero) no se descarta: se reintenta cada `--retry-minutes` (20 por defecto) hasta que migra, y caduca a las `--max-hours` (8 por defecto). Solo se da por descartado cuando ya migró y no pasa los filtros.
+
+## Ranking de callers
+
+`tools/calls_log.py` lee los mensajes del grupo con `getUpdates` y apunta en `calls_log.jsonl` quién pegó cada mint (usuario, hora, mensaje). `tools/leaderboard.py` cruza ese registro con los picos de `calls.jsonl` y ordena a los callers por mediana y mejor múltiplo.
+
+```bash
+# Registrar novedades del grupo (requiere TELEGRAM_BOT_TOKEN)
+python tools/calls_log.py --read
+
+# Ranking de los últimos 7 días (o --all, --days 30)
+python tools/leaderboard.py
+```
+
+Para que el bot vea los mensajes de los miembros, en BotFather hay que desactivar el modo privacidad (`/setprivacy` → Disable) y el bot debe ser administrador del grupo. Sin eso solo ve comandos y respuestas dirigidas a él.
+
+Solo se detectan mints pegados como contrato (base58 de 32 a 44 caracteres que acaben en `pump` o ya existan en `calls.jsonl`); un ticker suelto (`$PEPE`) no se puede asociar a un token con seguridad.
 
 ## Ejecutarlo sin tu PC encendido
 

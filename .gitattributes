@@ -1,0 +1,6 @@
+# Los datos se verifican por hash: siempre LF, sin conversiones de Windows.
+*.jsonl text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
