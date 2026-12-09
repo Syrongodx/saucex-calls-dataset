@@ -255,20 +255,23 @@ def ranking_text(conn, days=7, top=10):
     per = {}
     for r in rows:
         label = "@" + r["username"] if r["username"] else "anon %s" % str(r["user_id"] or "?")[-4:]
-        s = per.setdefault(r["user_id"], {"label": label, "mults": []})
+        s = per.setdefault(r["user_id"], {"label": label, "mints": {}})
         s["label"] = label
-        s["mults"].append(float(r["peak"] or 1.0))
-    table = sorted(per.values(), key=lambda s: (sum(min(m, 10) for m in s["mults"]),
-                                                common.median(s["mults"]),
-                                                max(s["mults"])), reverse=True)
+        # Un repost del mismo token no cuenta dos veces: se queda el mejor pico.
+        s["mints"][r["mint"]] = max(s["mints"].get(r["mint"], 1.0), float(r["peak"] or 1.0))
+    table = [{"label": s["label"], "mults": list(s["mints"].values())} for s in per.values()]
+    for s in table:
+        s["median"] = common.median(s["mults"])
+    table.sort(key=lambda s: (sum(min(m, 10) for m in s["mults"]), s["median"],
+                              max(s["mults"])), reverse=True)
     lines = ["🏆 RANKING · %s" % title, ""]
     for i, s in enumerate(table[:top], 1):
         m = s["mults"]
-        lines.append("%2d. %s · %d calls · mediana x%.2f · mejor x%.2f" % (
+        lines.append("%2d. %s · %d tokens · mediana x%.2f · mejor x%.2f" % (
             i, s["label"], len(m), common.median(m), max(m)))
-    mults = [float(r["peak"] or 1.0) for r in rows]
-    lines += ["", "%d calls de %d callers · mediana x%.2f · maxima x%.2f" % (
-        len(rows), len(table), common.median(mults), max(mults))]
+    mults = [m for s in table for m in s["mults"]]
+    lines += ["", "%d tokens de %d callers · mediana x%.2f · maxima x%.2f" % (
+        len(mults), len(table), common.median(mults), max(mults))]
     return "\n".join(lines)
 
 
