@@ -166,6 +166,69 @@ def token_view(mint, data):
     return view
 
 
+TICKET_INTRO = {
+    "buy": "Quieres entrar en **Premium**. Deja aquí tu método de pago o tu TXID "
+           "y el staff te dice el precio actual y los siguientes pasos.",
+    "support": "Cuéntanos qué necesitas. Si es un problema, pega el comando, "
+               "la address y lo que esperabas ver.",
+    "bug": "Pega lo que se rompió: el comando, la address y el error si lo hay. "
+           "Con eso lo puedo mirar al momento.",
+}
+
+
+class TicketView(discord.ui.View):
+    """Botones persistentes del panel de tickets (custom_id fijos)."""
+
+    def __init__(self):
+        super().__init__(timeout=None)
+
+    async def _open(self, interaction, kind):
+        await interaction.response.defer(ephemeral=True)
+        channel = interaction.channel
+        name = "%s-%s" % (kind, interaction.user.name.lower()[:20])
+        try:
+            thread = await channel.create_thread(
+                name=name, type=discord.ChannelType.public_thread,
+                auto_archive_duration=1440)
+        except Exception as exc:
+            await interaction.followup.send(
+                "No pude abrir el ticket: %s" % exc, ephemeral=True)
+            return
+        try:
+            await thread.add_user(interaction.user)
+        except Exception:
+            pass
+        try:
+            await thread.send(
+                content=interaction.user.mention,
+                embed=brand_embed(
+                    title="🎟️ Ticket abierto",
+                    description=TICKET_INTRO[kind],
+                    fields=[("Usuario", interaction.user.mention, True),
+                            ("Siguiente paso", "Un miembro del staff te responderá aquí.", False)]))
+        except Exception as exc:
+            await interaction.followup.send(
+                "El ticket se creó pero no pude escribir: %s" % exc, ephemeral=True)
+            return
+        await interaction.followup.send(
+            "Ticket abierto: %s" % thread.mention, ephemeral=True)
+
+    @discord.ui.button(label="Buy Premium", style=discord.ButtonStyle.success,
+                       emoji="👑", custom_id="ticket:buy")
+    async def buy(self, interaction, button):
+        await self._open(interaction, "buy")
+
+    @discord.ui.button(label="Support", style=discord.ButtonStyle.secondary,
+                       emoji="🎟️", custom_id="ticket:support")
+    async def support(self, interaction, button):
+        await self._open(interaction, "support")
+
+    @discord.ui.button(label="Report a Bug", style=discord.ButtonStyle.secondary,
+                       emoji="🐛", custom_id="ticket:bug")
+    async def bug(self, interaction, button):
+        await self._open(interaction, "bug")
+
+
 class ScanView(discord.ui.View):
     def __init__(self, row_id, author_id, called_at):
         super().__init__(timeout=120)
@@ -192,6 +255,7 @@ class ScanView(discord.ui.View):
 intents = discord.Intents.default()
 intents.message_content = True
 bot = commands.Bot(command_prefix="!", intents=intents, help_command=None)
+bot.add_view(TicketView())
 
 
 async def resolve_mint(ctx, ca):
