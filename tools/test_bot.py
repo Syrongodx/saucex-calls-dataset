@@ -5,6 +5,7 @@
 """
 
 import os
+import asyncio
 import sqlite3
 import sys
 import tempfile
@@ -13,6 +14,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cards  # noqa: E402
+import discord_bot  # noqa: E402
 import points  # noqa: E402
 import tg_bot  # noqa: E402
 
@@ -138,6 +140,39 @@ class BotTest(unittest.TestCase):
         self.assertIsNone(tg_bot.parse_period(["all"])[0])
         self.assertEqual(tg_bot.parse_period(["1w"])[0], 7)
         self.assertEqual(tg_bot.parse_period([])[0], 7)
+
+
+class DiscordEmbedTest(unittest.TestCase):
+    def test_brand_embed(self):
+        embed = discord_bot.brand_embed(
+            title="PNL", description="x2.00", fields=[("Caller", "@user1", True)])
+        self.assertEqual(embed.title, "PNL")
+        self.assertEqual(embed.footer.text, discord_bot.BRAND_FOOTER)
+        self.assertEqual(embed.fields[0].name, "Caller")
+        self.assertEqual(embed.color.value, discord_bot.ACCENT)
+
+    def test_long_text_splits_in_embeds(self):
+        class FakeCtx:
+            def __init__(self):
+                self.sent = []
+
+            async def send(self, **kwargs):
+                self.sent.append(kwargs)
+
+        ctx = FakeCtx()
+        asyncio.run(discord_bot.send_embed_text(ctx, "a" * 9000, title="Calls"))
+        self.assertEqual(len(ctx.sent), 3)
+        self.assertEqual(ctx.sent[0]["embed"].title, "Calls")
+        self.assertEqual(ctx.sent[1]["embed"].title, "Calls · cont.")
+        for sent in ctx.sent:
+            self.assertLessEqual(len(sent["embed"].description), 4000)
+
+    def test_style_menu_embed(self):
+        st = cards.resolve_style({})
+        embed = discord_bot._style_menu_embed(st)
+        names = [f.name for f in embed.fields]
+        self.assertIn("Acento", names)
+        self.assertIn("Presets", names)
 
 
 if __name__ == "__main__":
