@@ -118,6 +118,20 @@ class BotTest(unittest.TestCase):
         tg_bot.export_leaderboard(self.conn, 7, "7 días", path)
         self.assertTrue(os.path.getsize(path) > 1000)
 
+    def test_vip(self):
+        self.assertFalse(tg_bot.vip_status(self.conn, 1)[0])
+        tg_bot.vip_grant(self.conn, 1, "user1", 30)
+        active, until, name = tg_bot.vip_status(self.conn, 1)
+        self.assertTrue(active)
+        self.assertEqual(name, "user1")
+        self.assertIn("VIP hasta", tg_bot.vip_text(self.conn, 1))
+        self.assertIn("0.1 SOL", tg_bot.vip_text(self.conn, 1))
+        self.assertTrue(tg_bot.vip_revoke(self.conn, 1))
+        self.assertFalse(tg_bot.vip_status(self.conn, 1)[0])
+        self.assertIn("Todavía no eres VIP", tg_bot.vip_text(self.conn, 1))
+        tg_bot.vip_grant(self.conn, 2, "user2", 0)  # para siempre
+        self.assertEqual(tg_bot.vip_status(self.conn, 2)[1], 0)
+
     def test_period(self):
         self.assertEqual(tg_bot.parse_period(["1d"])[0], 1)
         self.assertEqual(tg_bot.parse_period(["30d"])[0], 30)

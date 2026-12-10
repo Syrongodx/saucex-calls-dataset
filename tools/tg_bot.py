@@ -214,6 +214,134 @@ def style_command(conn, token, chat_id, args, reply_to=None):
     send_html(token, chat_id, msg + "\n\n" + style_text(conn, chat_id), reply_to, style_buttons())
 
 
+VIP_DEFAULT = {
+    "price": "0.1 SOL / mes",
+    "channel": "",
+    "perks": [
+        "Calls en privado antes que en el grupo",
+        "Tarjeta PNL con tu estilo propio",
+        "Ranking completo y export a Excel",
+        "Avisos extra de x2/x3/x5/x10",
+    ],
+}
+
+
+def vip_config(conn):
+    try:
+        cfg = json.loads(meta_get(conn, "vip_config", "{}") or "{}")
+    except ValueError:
+        cfg = {}
+    out = dict(VIP_DEFAULT)
+    out.update(cfg)
+    return out
+
+
+def _vip_users(conn):
+    try:
+        return json.loads(meta_get(conn, "vip_users", "{}") or "{}")
+    except ValueError:
+        return {}
+
+
+def vip_status(conn, user_id):
+    """(activo, hasta_ts, nombre). until 0 = para siempre."""
+    u = _vip_users(conn).get(str(user_id))
+    if not u:
+        return False, 0, None
+    until = int(u.get("until") or 0)
+    return (until == 0 or until > time.time()), until, u.get("name")
+
+
+def vip_grant(conn, user_id, name=None, days=30):
+    users = _vip_users(conn)
+    until = 0 if not days else int(time.time()) + int(days) * 86400
+    users[str(user_id)] = {"until": until, "name": name or ""}
+    meta_set(conn, "vip_users", json.dumps(users))
+    return until
+
+
+def vip_revoke(conn, user_id):
+    users = _vip_users(conn)
+    if str(user_id) not in users:
+        return False
+    users.pop(str(user_id))
+    meta_set(conn, "vip_users", json.dumps(users))
+    return True
+
+
+def vip_text(conn, user_id):
+    cfg = vip_config(conn)
+    active, until, _ = vip_status(conn, user_id)
+    if active:
+        estado = "VIP hasta el %s" % time.strftime("%d/%m/%Y", time.localtime(until)) \
+            if until else "VIP de por vida"
+    else:
+        estado = "Todavía no eres VIP"
+    perks = "\n".join("· %s" % p for p in cfg.get("perks") or [])
+    canal = "\n<b>Canal VIP:</b> %s" % esc(cfg["channel"]) if cfg.get("channel") else ""
+    return ("💎 <b>Saucex VIP</b>\n"
+            "Tu estado: <b>%s</b>\n\n"
+            "<b>Precio:</b> %s%s\n\n"
+            "<b>Qué incluye</b>\n%s\n\n"
+            "<i>Pago y alta en el canal privado se gestionan con el admin.</i>"
+            % (estado, esc(cfg.get("price") or "s/d"), canal, perks))
+
+
+def vip_command(conn, token, chat_id, args, frm, msg, is_admin=False, reply_to=None):
+    sub = (args[0].lower() if args else "").strip()
+    if not sub:
+        send_html(token, chat_id, vip_text(conn, frm.get("id")), reply_to)
+        return
+    if sub not in ("add", "grant", "del", "revoke", "price", "channel", "list"):
+        send_html(token, chat_id, vip_text(conn, frm.get("id")), reply_to)
+        return
+    if not is_admin:
+        send_html(token, chat_id, "Solo un admin del grupo puede usar <code>/vip %s</code>." % sub,
+                  reply_to)
+        return
+    if sub in ("add", "grant", "del", "revoke"):
+        reply = msg.get("reply_to_message") or {}
+        target = reply.get("from") or {}
+        if not target.get("id"):
+            send_html(token, chat_id, "Responde al mensaje de la persona: <code>/vip %s</code>." % sub,
+                      reply_to)
+            return
+        uid, name = target["id"], target.get("username") or target.get("first_name") or ""
+        if sub in ("add", "grant"):
+            days = next((int(a) for a in args[1:] if a.isdigit()), 30)
+            until = vip_grant(conn, uid, name, days)
+            when = "para siempre" if not until else "hasta el %s" % time.strftime(
+                "%d/%m/%Y", time.localtime(until))
+            send_html(token, chat_id, "💎 <b>%s</b> ahora es VIP %s." % (esc(name or uid), when),
+                      reply_to)
+        else:
+            ok = vip_revoke(conn, uid)
+            send_html(token, chat_id, ("VIP retirado a <b>%s</b>." if ok else
+                                       "<b>%s</b> no era VIP.") % esc(name or uid), reply_to)
+    elif sub == "price":
+        if not args[1:]:
+            send_html(token, chat_id, "Uso: <code>/vip price 0.1 SOL / mes</code>", reply_to)
+            return
+        cfg = vip_config(conn)
+        cfg["price"] = " ".join(args[1:])
+        meta_set(conn, "vip_config", json.dumps(cfg))
+        send_html(token, chat_id, "Precio VIP: <b>%s</b>" % esc(cfg["price"]), reply_to)
+    elif sub == "channel":
+        cfg = vip_config(conn)
+        cfg["channel"] = args[1] if len(args) > 1 else ""
+        meta_set(conn, "vip_config", json.dumps(cfg))
+        send_html(token, chat_id, "Canal VIP: <b>%s</b>" % (esc(cfg["channel"]) or "ninguno"),
+                  reply_to)
+    elif sub == "list":
+        users = _vip_users(conn)
+        lines = ["💎 <b>VIPs (%d)</b>" % len(users)]
+        for uid, u in list(users.items())[:40]:
+            until = int(u.get("until") or 0)
+            when = "para siempre" if not until else time.strftime("%d/%m/%Y", time.localtime(until))
+            lines.append("· %s (%s) · %s" % (esc(u.get("name") or uid), uid, when))
+        send_html(token, chat_id, "\n".join(lines) or "Sin VIPs todavía.", reply_to)
+
+
 def api(method, token, params=None, timeout=70):
     url = API % (token, method)
     data = None
@@ -979,7 +1107,8 @@ HELP = ("🤖 <b>Saucex Calls Bot</b>\n\n"
         "/dev &lt;ca&gt; · creador del token\n"
         "/soc &lt;ca&gt; · redes sociales\n"
         "/price &lt;ca&gt; · ficha del token\n"
-        "/style · colores y fondo de las tarjetas\n\n"
+        "/style · colores y fondo de las tarjetas\n"
+        "/vip · membresía VIP y sus ventajas\n\n"
         "Pega un contrato de token y lo apunto solo. "
         "Los avisos x2/x3/x5/x10, migración y drawdown salen solos.")
 
@@ -1157,6 +1286,17 @@ def handle(conn, token, upd, chat_id, bot_id):
                 send(token, cid, "Uso: /price <contrato>.", mid)
         elif name == "/style":
             style_command(conn, token, cid, args, mid)
+        elif name == "/vip":
+            admin = False
+            if args and args[0].lower() in ("add", "grant", "del", "revoke", "price",
+                                            "channel", "list"):
+                try:
+                    member = (api("getChatMember", token, {
+                        "chat_id": cid, "user_id": frm.get("id")}).get("result") or {})
+                    admin = member.get("status") in ("creator", "administrator")
+                except Exception:
+                    admin = False
+            vip_command(conn, token, cid, args, frm, msg, admin, mid)
         elif name == "/alerts":
             send_html(token, cid,
                       "🔔 Avisos activos: x%s, migración a DEX y caída %s%% desde el ATH." % (
