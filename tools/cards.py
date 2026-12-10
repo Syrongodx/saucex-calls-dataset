@@ -418,52 +418,37 @@ def share_card(call, out_path, image_url=None, bg_path=None, layout=None, style=
     img = Image.alpha_composite(img, glow)
     d = ImageDraw.Draw(img)
 
+    # Marca de la casa, arriba a la derecha.
+    _metal_text(img, (1772, 128), "Saucex Calls", _custom_font(GOTHIC, 62),
+                anchor="rm", stroke_width=3)
+    d.text((1772, 192), _spaced("PNL SHARE"), font=font("regular", 21),
+           fill=label_c, anchor="rm")
+    # Handle de Telegram, arriba en el centro, en gótica.
+    _metal_text(img, (960, 64), "t.me/saucexcalls", _custom_font(GOTHIC, 46),
+                anchor="mm", stroke_width=3, color=number)
+    # Moneda, arriba a la izquierda.
     logo = _round_image(_fetch_image(image_url), 112) if image_url else None
-    if layout == "center":
-        if logo:
-            img.alpha_composite(logo, (150, 118))
-        else:
-            d.ellipse((150, 118, 262, 230), fill=(30, 32, 40, 200),
-                      outline=(150, 155, 170, 120), width=2)
-            d.text((206, 174), sym[:3].upper(), font=font("bold", 40),
-                   fill=sym_c, anchor="mm")
-        _metal_text(img, (286, 146), sym, font("bold", 54), anchor="lm", stroke_width=3)
-        d.text((288, 200), _spaced("CALL DE @%s" % str(call.get("username") or "anon").upper()),
-               font=font("regular", 21), fill=label_c, anchor="lm")
-        _metal_text(img, (1772, 140), "Saucex Calls", _custom_font(GOTHIC, 62),
-                    anchor="rm", stroke_width=3)
-        d.text((1772, 204), _spaced("PNL SHARE"), font=font("regular", 21),
-               fill=label_c, anchor="rm")
+    if logo:
+        img.alpha_composite(logo, (150, 118))
     else:
-        _metal_text(img, (1772, 128), "Saucex Calls", _custom_font(GOTHIC, 62),
-                    anchor="rm", stroke_width=3)
-        d.text((1772, 192), _spaced("PNL SHARE"), font=font("regular", 21),
-               fill=label_c, anchor="rm")
-        if logo:
-            img.alpha_composite(logo, (1600, 226))
-            d.text((1660, 350), sym.upper()[:14], font=font("bold", 34),
-                   fill=sym_c, anchor="mm")
-        else:
-            d.text((1772, 260), sym.upper()[:14], font=font("bold", 44),
-                   fill=sym_c, anchor="rm")
-            d.ellipse((1580, 230, 1650, 300), fill=(30, 32, 40, 200),
-                      outline=(150, 155, 170, 120), width=2)
-            d.text((1615, 265), sym[:2].upper(), font=font("bold", 26),
-                   fill=sym_c, anchor="mm")
-        d.text((1772, 372 if logo else 312),
-               _spaced("CALL DE @%s" % str(call.get("username") or "anon").upper()),
-               font=font("regular", 21), fill=label_c, anchor="rm")
+        d.ellipse((150, 118, 262, 230), fill=(30, 32, 40, 200),
+                  outline=(150, 155, 170, 120), width=2)
+        d.text((206, 174), sym[:3].upper(), font=font("bold", 40),
+               fill=sym_c, anchor="mm")
+    _metal_text(img, (286, 146), sym, font("bold", 54), anchor="lm", stroke_width=3)
+    d.text((288, 200), _spaced("CALL BY @%s" % str(call.get("username") or "anon").upper()),
+           font=font("regular", 21), fill=label_c, anchor="lm")
 
     _metal_text(img, (cx, 500), "x%.2f" % mult, font("bold", 250 if layout == "right" else 270),
                 anchor="mm", stroke_width=6, color=number)
-    d.text((cx, 655), _spaced("MULTIPLO DESDE LA CALL"), font=font("regular", 25),
+    d.text((cx, 655), _spaced("MULTIPLE FROM CALL"), font=font("regular", 25),
            fill=label_c, anchor="mm")
 
     mcap0 = float(call.get("mcap0") or 0)
     peak_mc = float(call.get("peak_mc") or (mcap0 * mult if mcap0 else 0))
     last_mc = float(call.get("last_mc") or 0)
     tiles = [("CALL MC", _fmt_usd(mcap0)), ("ATH MC", _fmt_usd(peak_mc)),
-             ("AHORA", _fmt_usd(last_mc))]
+             ("NOW", _fmt_usd(last_mc))]
     if layout == "right":
         x0, tw2, th2 = 1030, 700, 84
         y = 700
@@ -489,7 +474,7 @@ def share_card(call, out_path, image_url=None, bg_path=None, layout=None, style=
 
     age = _age(time.time() - (call.get("t") or time.time()))
     d.text((cx - (0 if layout == "right" else 0), 1002),
-           "HACE %s · NO ES ASESORAMIENTO FINANCIERO" % age.upper(),
+           "%s AGO · NOT FINANCIAL ADVICE" % age.upper(),
            font=font("regular", 19), fill=foot_c, anchor="mm")
 
     img.convert("RGB").save(out_path, "PNG")
