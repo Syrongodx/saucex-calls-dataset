@@ -11,7 +11,7 @@ Variables de entorno (.env): DISCORD_BOT_TOKEN (obligatoria),
 DISCORD_GUILD_ID (opcional: sincroniza los comandos solo en ese servidor).
 
 Comandos (con / o con !): lb, calls, fc, check, kol, pnl, gpnl, elb, th, dev,
-price, alerts, help. También apunta cualquier contrato que peguen en un canal.
+price, style, vip, alerts, help. También apunta cualquier contrato que peguen en un canal.
 """
 
 import argparse
@@ -428,6 +428,53 @@ async def style(ctx, opcion: str = "", valor: str = ""):
     await ctx.send(msg + "\n\n" + _style_menu_text(cards.resolve_style(st)))
 
 
+@bot.hybrid_command(name="vip", description="Membresía VIP y sus ventajas")
+async def vip(ctx, accion: str = "", miembro: discord.Member = None,
+              valor: str = "", dias: int = 30):
+    sub = accion.lower().strip()
+    if not sub:
+        text = await db_call(core.vip_text, conn, ctx.author.id)
+        return await ctx.send(plain(text))
+    if sub not in ("add", "grant", "del", "revoke", "price", "channel", "list"):
+        text = await db_call(core.vip_text, conn, ctx.author.id)
+        return await ctx.send(plain(text))
+    admin = bool(ctx.guild and ctx.author.guild_permissions.administrator)
+    if not admin:
+        return await ctx.send("Solo un admin del servidor puede usar `/vip %s`." % sub)
+    if sub in ("add", "grant", "del", "revoke"):
+        if not miembro:
+            return await ctx.send("Uso: `/vip %s @miembro %s`" % (
+                sub, "[días]" if sub in ("add", "grant") else ""))
+        if sub in ("add", "grant"):
+            until = await db_call(core.vip_grant, conn, miembro.id,
+                                  miembro.display_name, dias)
+            when = "para siempre" if not until else "hasta el %s" % time.strftime(
+                "%d/%m/%Y", time.localtime(until))
+            return await ctx.send("💎 **%s** ahora es VIP %s." % (miembro.display_name, when))
+        ok = await db_call(core.vip_revoke, conn, miembro.id)
+        return await ctx.send(("VIP retirado a **%s**." if ok else "**%s** no era VIP.")
+                              % miembro.display_name)
+    if sub == "price":
+        if not valor:
+            return await ctx.send("Uso: `/vip price 0.1 SOL / mes`")
+        cfg = await db_call(core.vip_config, conn)
+        cfg["price"] = valor
+        await db_call(core.meta_set, conn, "vip_config", json.dumps(cfg))
+        return await ctx.send("Precio VIP: **%s**" % valor)
+    if sub == "channel":
+        cfg = await db_call(core.vip_config, conn)
+        cfg["channel"] = valor
+        await db_call(core.meta_set, conn, "vip_config", json.dumps(cfg))
+        return await ctx.send("Canal VIP: **%s**" % (valor or "ninguno"))
+    users = await db_call(core._vip_users, conn)
+    lines = ["💎 **VIPs (%d)**" % len(users)]
+    for uid, u in list(users.items())[:40]:
+        until = int(u.get("until") or 0)
+        when = "para siempre" if not until else time.strftime("%d/%m/%Y", time.localtime(until))
+        lines.append("· %s (%s) · %s" % (u.get("name") or uid, uid, when))
+    await ctx.send("\n".join(lines) if users else "Sin VIPs todavía.")
+
+
 @bot.hybrid_command(name="alerts", description="Avisos activos")
 async def alerts(ctx):
     await ctx.send("🔔 Avisos en Telegram: x%s, migración a DEX y caída %s%% desde el ATH. "
@@ -451,7 +498,8 @@ async def help_cmd(ctx):
         "`/elb [periodo]` · Excel del ranking\n"
         "`/th <ca>` · holders\n"
         "`/dev <ca>` · creador\n"
-        "`/price <ca>` · ficha del token\n\n"
+        "`/price <ca>` · ficha del token\n"
+        "`/vip` · membresía VIP y ventajas\n\n"
         "Pega un contrato en el canal y lo apunto solo. También funciona con `!`.")
     await ctx.send(embed=embed)
 
